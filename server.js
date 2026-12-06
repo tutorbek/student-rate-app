@@ -191,6 +191,7 @@ app.get('/api/set-webhook', async (req, res) => {
 });
 
 app.get('/api/webhook-info', async (req, res) => {
+  if (!process.env.CRON_SECRET || req.headers.authorization !== 'Bearer '+process.env.CRON_SECRET) return res.status(401).send('Unauthorized');
   try {
     const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`);
     const result = await response.json();
@@ -201,6 +202,7 @@ app.get('/api/webhook-info', async (req, res) => {
 });
 
 app.get('/api/delete-webhook', async (req, res) => {
+  if (!process.env.CRON_SECRET || req.headers.authorization !== 'Bearer '+process.env.CRON_SECRET) return res.status(401).send('Unauthorized');
   try {
     const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook`);
     const result = await response.json();
