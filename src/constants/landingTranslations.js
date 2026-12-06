@@ -36,34 +36,34 @@ export const landingTranslations = {
 
   // 2. Hero Section
   hero_kick: {
-    uz: 'Boshqaruv va gamifikatsiya',
-    ru: 'Управление и геймификация',
-    en: 'Management and gamification'
+    uz: "O‘quv markazi moliyasi",
+    ru: "Финансы учебного центра",
+    en: "Learning centre finances"
   },
   hero_title_p1: {
-    uz: 'Repetitorlar uchun birinchi raqamli',
-    ru: 'Для репетиторов номер один ведущая',
-    en: 'Premier number one software for'
+    uz: "Markazingizning",
+    ru: "Финансы вашего центра",
+    en: "Your centre’s"
   },
   hero_title_acc: {
-    uz: 'zamonaviy',
-    ru: 'программа',
-    en: 'modern'
+    uz: "moliyasini",
+    ru: "под вашим",
+    en: "finances"
   },
   hero_title_p2: {
-    uz: 'dastur.',
-    ru: 'обучения.',
-    en: 'tutors.'
+    uz: "boshqaring.",
+    ru: "контролем.",
+    en: "in one place."
   },
   hero_sub_s1: {
-    uz: 'Epchil — repetitorlar uchun qulay dastur.',
-    ru: 'Epchil — удобная программа для репетиторов.',
-    en: 'Epchil — convenient software for tutors.'
+    uz: "To‘lovlar, qarzdorlik, kassa va xarajatlar bir joyda.",
+    ru: "Платежи, долги, касса и расходы в одном месте.",
+    en: "Payments, debt, cash accounts and expenses in one place."
   },
   hero_sub_s2: {
-    uz: 'Gamifikatsiya, moslashuvchan jadval, davomat va toʻlovlar!',
-    ru: 'Геймификация, гибкое расписание, посещаемость и платежи!',
-    en: 'Gamification, flexible schedule, attendance and payments!'
+    uz: "Admin uchun nazorat, o‘qituvchi uchun aniq maosh hisobi.",
+    ru: "Контроль для администратора, расчёт зарплаты для преподавателя.",
+    en: "Admin oversight and clear teacher payroll."
   },
   hero_cta: {
     uz: 'Boshlash',
@@ -150,9 +150,9 @@ export const landingTranslations = {
     en: 'Forget paper journals and complex schedules.'
   },
   stm_s2: {
-    uz: 'Gamifikatsiya orqali oʻquvchilar qiziqishini faol oshiring.',
-    ru: 'Повышайте живой интерес учеников через геймификацию.',
-    en: 'Boost student active engagement through gamification.'
+    uz: "Tushum, qarzdorlik va maosh hisobini tekshiring.",
+    ru: "Проверяйте поступления, задолженность и зарплату.",
+    en: "Review receipts, debt and payroll."
   },
   stm_s3: {
     uz: 'Guruhlar, davomat, dars jadvali va toʻlovlarni boshqaring.',
@@ -185,9 +185,9 @@ export const landingTranslations = {
     en: 'With Epchil'
   },
   stm_after_b1: {
-    uz: 'Zamonaviy gamifikatsiya: tangalar va sovgʻalar',
-    ru: 'Современная геймификация: монеты и подарки',
-    en: 'Modern gamification: reward coins gifts'
+    uz: "To‘lovlar, xarajatlar va maoshning yagona hisobi",
+    ru: "Единый учёт платежей, расходов и зарплаты",
+    en: "One record of payments, expenses and payroll"
   },
   stm_after_b2: {
     uz: 'Moslashuvchan jadval va tezkor davomat',
@@ -346,14 +346,14 @@ export const landingTranslations = {
     en: 'Class schedule, attendance, payment history.'
   },
   mod_6_t: {
-    uz: 'Zamonaviy gamifikatsiya tizimi',
-    ru: 'Система современной геймификации',
-    en: 'Modern gamification system'
+    uz: "O‘quvchilarni rag‘batlantirish",
+    ru: "Поощрение учеников",
+    en: "Student recognition"
   },
   mod_6_d: {
-    uz: 'Tangalar, peshqadamlar shohsupasi va doʻkon.',
-    ru: 'Монеты, пьедестал лидеров и магазин.',
-    en: 'Coins, leader pedestal and shop.'
+    uz: "Qo‘shimcha modul: ballar, reyting va sovg‘alar.",
+    ru: "Дополнительный модуль: баллы, рейтинг и подарки.",
+    en: "Supporting module: points, rankings and rewards."
   },
   mod_7_t: {
     uz: 'Jurnallar va statistika',

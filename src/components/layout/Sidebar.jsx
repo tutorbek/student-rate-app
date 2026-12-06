@@ -167,8 +167,8 @@ const Sidebar = ({ activeTab, setActiveTab, userRole, onLogout, theme, toggleThe
         },
         {
           id: 'finance',
-          label: 'Kassa',
-          shortLabel: 'Kassa',
+          label: 'Moliya',
+          shortLabel: 'Moliya',
           icon: (
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
@@ -231,6 +231,18 @@ const Sidebar = ({ activeTab, setActiveTab, userRole, onLogout, theme, toggleThe
         ),
       },
       {
+        id: 'finance',
+        label: 'Moliya',
+        shortLabel: 'Moliya',
+        icon: (
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4z" />
+          </svg>
+        ),
+      },
+      {
         id: 'leaderboard',
         label: 'Reyting',
         shortLabel: 'Reyting',
@@ -241,18 +253,6 @@ const Sidebar = ({ activeTab, setActiveTab, userRole, onLogout, theme, toggleThe
             <path d="M4 22h16" />
             <path d="M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34" />
             <path d="M12 2a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4 4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" />
-          </svg>
-        ),
-      },
-      {
-        id: 'finance',
-        label: 'Moliya',
-        shortLabel: 'Moliya',
-        icon: (
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
-            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
-            <path d="M18 12a2 2 0 0 0 0 4h4v-4z" />
           </svg>
         ),
       },

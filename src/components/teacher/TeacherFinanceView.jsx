@@ -365,11 +365,11 @@ const TeacherFinanceView = ({ groups = [], students = [], showToast = () => {} }
   });
 
   return (
-    <div className="finance-page fade-in">
+    <div className="finance-page">
       {/* Top Page Header */}
       <div className="page-header finance-page-header">
         <div>
-          <h2 className="page-title">Moliya</h2>
+          <h2 className="page-title">Taxminiy hisob</h2>
         </div>
       </div>
 
@@ -831,14 +831,14 @@ const TeacherFinanceView = ({ groups = [], students = [], showToast = () => {} }
       {/* MODAL 7: Kalkulyator Guruh O'quvchilari Ro'yxati */}
       {selectedCalcGroup && typeof document !== 'undefined' && createPortal(
         <div
-          className="modal-overlay"
+          className="modal-overlay finance-calculator-overlay"
           onClick={() => {
             setSelectedCalcGroupId(null);
             setCalcGroupStudentSearch('');
           }}
         >
           <div
-            className="modal-content glass calc-student-list-modal"
+            className="modal-content calc-student-list-modal"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}

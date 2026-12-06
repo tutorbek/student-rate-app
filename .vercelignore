@@ -1,0 +1,7 @@
+storage/
+backups/
+scratch/
+.env*
+!.env.example
+test-results/
+playwright-report/

@@ -26,3 +26,11 @@ dist-ssr
 # Scratch & local tests
 scratch/
 storage/backups/
+
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+
+supabase/.temp/

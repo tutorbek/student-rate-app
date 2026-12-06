@@ -5,12 +5,13 @@ import GroupsList from './components/teacher/GroupsList';
 import GroupDetail from './components/teacher/GroupDetail';
 import Leaderboard from './components/teacher/Leaderboard';
 import Settings from './components/teacher/Settings';
-import TeacherFinanceView from './components/teacher/TeacherFinanceView';
+import FinanceWorkspace from './components/finance/FinanceWorkspace';
+import { useFinance } from './hooks/useFinance';
+import { financeApi, summary as financeSummary, localDay } from './utils/finance';
 import Attendance from './components/teacher/Attendance';
 import ScheduleView from './components/teacher/ScheduleView';
 import AdminDashboard from './components/admin/AdminDashboard';
 import AdminAttendance from './components/admin/AdminAttendance';
-import AdminFinance from './components/admin/AdminFinance';
 import AdminLeads from './components/admin/AdminLeads';
 import LoginPage from './components/auth/LoginPage';
 import LandingPage from './components/landing/LandingPage';
@@ -18,6 +19,7 @@ import StudentPortal from './components/student/StudentPortal';
 import { setupTelegramFullscreen, syncTelegramMetrics } from './utils/telegram';
 import { useModalDismiss } from './hooks/useModalDismiss';
 import {
+  supabase,
   loadFromSupabase as loadFromFirestore,
   saveToSupabase as saveToFirestore,
   loadAllTeachersFromSupabase,
@@ -143,6 +145,8 @@ function App() {
   const [snapshots, setSnapshots] = useState([]);
 
   const [loginPassword, setLoginPassword] = useState('');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginMode, setLoginMode] = useState('student');
   const [loginError, setLoginError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
@@ -314,69 +318,23 @@ function App() {
     setLoginLoading(true);
     setLoginError('');
 
-    const CREDENTIALS = {
-      // Super Admin
-      'hammaguruhlar': { role: 'admin', teacherId: 'admin' },
-
-      // Teacher (Bekzod)
-      'insight': { role: 'teacher', teacherId: 'teacher1' },
-      'beksila': { role: 'teacher', teacherId: 'teacher1' }, // backward compatibility
-    };
-
-    const passwordClean = loginPassword.trim().toLowerCase();
-    let match = CREDENTIALS[passwordClean];
-
-    // 1. Fast local checks: Check custom password from teacherProfile in allTeachersData
-    if (!match && allTeachersData) {
-      for (const tId of ['teacher1']) {
-        const customPwd = allTeachersData[tId]?.teacherProfile?.password?.trim()?.toLowerCase();
-        if (customPwd && customPwd === passwordClean) {
-          match = { role: 'teacher', teacherId: tId };
-          break;
-        }
-      }
-    }
-
-    // 2. Check cached teacher profiles from localStorage
-    if (!match) {
-      for (const tId of ['teacher1']) {
-        try {
-          const raw = localStorage.getItem(`rsa_teacher_profile_${tId}`);
-          if (raw) {
-            const p = JSON.parse(raw);
-            const customPwd = p?.password?.trim()?.toLowerCase();
-            if (customPwd && customPwd === passwordClean) {
-              match = { role: 'teacher', teacherId: tId };
-              break;
-            }
-          }
-        } catch (_) {}
-      }
-    }
-
-    // If static or cached teacher/admin credentials match, log in immediately
-    if (match) {
-      localStorage.setItem('rsa_authenticated', 'true');
-      localStorage.setItem('rsa_role', match.role);
-      localStorage.setItem('rsa_teacher_id', match.teacherId);
-      localStorage.removeItem('rsa_student_group_id');
-
-      setIsAuthenticated(true);
-      setUserRole(match.role);
-      setTeacherId(match.teacherId);
-      setStudentGroupId(null);
-
-      if (match.role === 'student') {
-        setActiveTab('leaderboard');
-      } else if (match.role === 'admin') {
-        setActiveTab('dashboard');
-      } else {
-        setActiveTab('schedule');
-      }
-      showToast(match.role === 'admin' ? "Admin paneliga muvaffaqiyatli kirdingiz!" : "Muvaffaqiyatli kirdingiz!", "success");
-      setLoginLoading(false);
+    if (loginMode === 'staff') {
+      try {
+        const {error} = await supabase.auth.signInWithPassword({email:loginEmail.trim(),password:loginPassword});
+        if (error) throw new Error('Email yoki parol noto‘g‘ri.');
+        const actor = await financeApi('/session');
+        localStorage.setItem('rsa_authenticated','true');
+        localStorage.setItem('rsa_role',actor.role);
+        localStorage.setItem('rsa_teacher_id',actor.role==='admin'?'admin':actor.legacyTeacherId);
+        setUserRole(actor.role);setTeacherId(actor.role==='admin'?'admin':actor.legacyTeacherId);
+        setStudentGroupId(null);setStudentGroups([]);setIsAuthenticated(true);
+        setActiveTab(actor.role==='admin'?'dashboard':'finance');setLoginPassword('');
+      } catch(error) {
+        await supabase.auth.signOut();setLoginError(error.message);
+      } finally {setLoginLoading(false);}
       return;
     }
+    const passwordClean = loginPassword.trim().toLowerCase();
 
     // 3. PRIORITY: Check group password registry directly!
     // (Students entering group codes are the vast majority of logins — fast single-table query)
@@ -482,43 +440,6 @@ function App() {
       }
     } catch (err) {
       console.error('Group login failed:', err);
-    }
-
-    // 4. Fallback: Check if a teacher changed their password remotely in Supabase
-    try {
-      const remoteTeachers = await loadAllTeachersFromSupabase(['teacher1']);
-      if (remoteTeachers) {
-        for (const tId of ['teacher1']) {
-          const remotePwd = remoteTeachers[tId]?.teacherProfile?.password?.trim()?.toLowerCase();
-          if (remotePwd && remotePwd === passwordClean) {
-            match = { role: 'teacher', teacherId: tId };
-            if (remoteTeachers[tId]?.teacherProfile) {
-              try {
-                localStorage.setItem(`rsa_teacher_profile_${tId}`, JSON.stringify(remoteTeachers[tId].teacherProfile));
-              } catch (_) {}
-            }
-            break;
-          }
-        }
-      }
-    } catch (err) {
-      console.warn('Teacher remote credential check skipped:', err);
-    }
-
-    if (match) {
-      localStorage.setItem('rsa_authenticated', 'true');
-      localStorage.setItem('rsa_role', match.role);
-      localStorage.setItem('rsa_teacher_id', match.teacherId);
-      localStorage.removeItem('rsa_student_group_id');
-
-      setIsAuthenticated(true);
-      setUserRole(match.role);
-      setTeacherId(match.teacherId);
-      setStudentGroupId(null);
-      setActiveTab('schedule');
-      showToast("Muvaffaqiyatli kirdingiz!", "success");
-      setLoginLoading(false);
-      return;
     }
 
     // If still no match after checking group registry and teacher profiles
@@ -654,8 +575,25 @@ function App() {
   const studentGroupsRef = useRef(studentGroups);
   studentGroupsRef.current = studentGroups;
 
-  // Toast notifications disabled - safe no-op to maintain prop compatibility
-  const showToast = useCallback(() => {}, []);
+  const [toast, setToast] = useState(null);
+  const showToast = useCallback((text, type='info') => setToast({text,type}), []);
+  const finance = useFinance(isAuthenticated && userRole !== 'student' ? userRole+':'+teacherId : '');
+  const financeTeacherIds = (finance.snapshot?.state.teachers || []).map(t=>t.legacyId).join(',');
+  const currentFinanceSummary = finance.snapshot ? financeSummary(finance.snapshot.state,localDay().slice(0,7)) : null;
+  useEffect(() => {
+    if (!isAuthenticated || userRole === 'student') return;
+    let cancelled=false;
+    financeApi('/session').then(actor=>{
+      if(cancelled)return;
+      setUserRole(actor.role);setTeacherId(actor.role==='admin'?'admin':actor.legacyTeacherId);
+    }).catch(error=>{
+      if(cancelled)return;
+      // Fail closed: old local flags cannot authorize a staff session.
+      setIsAuthenticated(false);localStorage.removeItem('rsa_authenticated');
+      setAuthView('login');setLoginMode('staff');setLoginError(error.message);
+    });
+    return()=>{cancelled=true;};
+  }, [isAuthenticated, userRole]);
 
   // Load database from Supabase when authenticated and teacherId is ready
   useEffect(() => {
@@ -681,7 +619,7 @@ function App() {
 
       if (userRole === 'admin' || (userRole === 'student' && studentTeacherIds.length > 1)) {
         const idsToLoad = userRole === 'admin'
-          ? ['teacher1', 'admin']
+          ? [...new Set([...financeTeacherIds.split(',').filter(Boolean), 'admin'])]
           : studentTeacherIds;
 
         // Prevent redundant network refetch on simple group switch if all teacher data is already present in memory
@@ -922,7 +860,7 @@ function App() {
       setIsSyncing(false);
     };
     load();
-  }, [isAuthenticated, teacherId, userRole, reloadTrigger]);
+  }, [isAuthenticated, teacherId, userRole, reloadTrigger, financeTeacherIds, studentGroupId, showToast]);
 
   // Auto-sync attendance for transferred students (e.g. cleans up old group attendance remnants)
   useEffect(() => {
@@ -1535,13 +1473,12 @@ function App() {
     if (!studentId || !newAvatarKey) return false;
     const numPrice = Math.abs(Number(price) || 0);
 
-    const newTx = {
-      id: Math.random().toString(36).substring(2, 11),
-      studentId: String(studentId),
-      amount: -numPrice,
-      comment: `Avatar ochildi: ${avatarName || 'Yangi avatar'}`,
-      timestamp: new Date().toISOString(),
-    };
+    const result = await recordStudentAvatarPurchaseInSupabase(teacherId, studentId, newAvatarKey, numPrice, avatarName, studentName);
+    if (!result || result === true) {
+      if (!result) { showToast('Avatar xaridi saqlanmadi. Qayta urinib ko‘ring.', 'error'); return false; }
+      return true;
+    }
+    const newTx = result.newTx;
 
     // 1. Save to local storage cache for instant offline resilience
     try {
@@ -1606,27 +1543,8 @@ function App() {
       return copy;
     });
 
-    // 4. Background Supabase sync
-    try {
-      const teachersToUpdate = new Set();
-      if (teacherId) teachersToUpdate.add(teacherId);
-      if (Array.isArray(studentGroups)) {
-        studentGroups.forEach((sg) => {
-          if (sg.teacherId) teachersToUpdate.add(sg.teacherId);
-        });
-      }
-
-      await Promise.all(
-        Array.from(teachersToUpdate).map((tId) =>
-          recordStudentAvatarPurchaseInSupabase(tId, studentId, newAvatarKey, numPrice, avatarName, studentName)
-        )
-      );
-    } catch (err) {
-      console.warn('[Avatar Purchase] Background Supabase sync error:', err);
-    }
-
     return true;
-  }, [teacherId, studentGroups]);
+  }, [teacherId, showToast]);
 
   const handleSetStudentPin = useCallback(async (studentId, pin, studentName = null, deviceId = null, targetTeacherId = null) => {
     if (!studentId || !pin) return false;
@@ -2002,7 +1920,9 @@ function App() {
   };
 
   const executeLogout = () => {
+    void supabase.auth.signOut();
     localStorage.removeItem('rsa_authenticated');
+    localStorage.removeItem('rsa_group_sessions');
     localStorage.removeItem('rsa_role');
     localStorage.removeItem('rsa_teacher_id');
     localStorage.removeItem('rsa_active_tab');
@@ -2049,7 +1969,8 @@ function App() {
 
   const handleAdminRefresh = async () => {
     setIsSyncing(true);
-    const allData = await loadAllTeachersFromSupabase(['teacher1', 'admin']);
+    await finance.refresh().catch(error=>showToast(error.message,'error'));
+    const allData = await loadAllTeachersFromSupabase([...financeTeacherIds.split(',').filter(Boolean), 'admin']);
     if (allData) {
       const normalized = {};
       Object.keys(allData).forEach(tId => {
@@ -2178,97 +2099,6 @@ function App() {
       }
     } catch (err) {
       console.error('Failed to update student phone:', err);
-      setAllTeachersData((prev) => ({ ...prev, [tId]: prevTeacherData }));
-      showToast("Serverga ulanishda xatolik yuz berdi!", 'error');
-      return false;
-    }
-  };
-
-  const handleAdminRecordPayment = async (tId, paymentData) => {
-    if (!tId || !paymentData) return false;
-    const tData = allTeachersData[tId];
-    if (!tData) return false;
-
-    const prevTeacherData = tData;
-    const newPayment = {
-      id: paymentData.id || ('pay_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9)),
-      studentId: paymentData.studentId,
-      studentName: paymentData.studentName || '',
-      studentEmoji: paymentData.studentEmoji || '',
-      studentColor: paymentData.studentColor || '',
-      groupId: paymentData.groupId || '',
-      groupName: paymentData.groupName || '',
-      teacherId: tId,
-      amount: Number(paymentData.amount) || 0,
-      month: paymentData.month,
-      date: paymentData.date,
-      method: paymentData.method || 'cash',
-      note: paymentData.note ? String(paymentData.note).trim() : '',
-      createdAt: paymentData.createdAt || new Date().toISOString(),
-    };
-
-    const currentPayments = tData.payments || [];
-    const updatedPayments = [newPayment, ...currentPayments];
-
-    const updatedTeacherData = {
-      ...tData,
-      payments: updatedPayments,
-    };
-
-    setAllTeachersData((prev) => ({
-      ...prev,
-      [tId]: updatedTeacherData,
-    }));
-
-    try {
-      const success = await saveToFirestore(tId, updatedTeacherData);
-      if (success) {
-        showToast("To'lov muvaffaqiyatli qabul qilindi va saqlandi!", 'success');
-        return true;
-      } else {
-        setAllTeachersData((prev) => ({ ...prev, [tId]: prevTeacherData }));
-        showToast("To'lovni saqlashda xatolik yuz berdi!", 'error');
-        return false;
-      }
-    } catch (err) {
-      console.error('Failed to record payment:', err);
-      setAllTeachersData((prev) => ({ ...prev, [tId]: prevTeacherData }));
-      showToast("Serverga ulanishda xatolik yuz berdi!", 'error');
-      return false;
-    }
-  };
-
-  const handleAdminDeletePayment = async (tId, paymentId) => {
-    if (!tId || !paymentId) return false;
-    const tData = allTeachersData[tId];
-    if (!tData) return false;
-
-    const prevTeacherData = tData;
-    const currentPayments = tData.payments || [];
-    const updatedPayments = currentPayments.filter((p) => String(p.id) !== String(paymentId));
-
-    const updatedTeacherData = {
-      ...tData,
-      payments: updatedPayments,
-    };
-
-    setAllTeachersData((prev) => ({
-      ...prev,
-      [tId]: updatedTeacherData,
-    }));
-
-    try {
-      const success = await saveToFirestore(tId, updatedTeacherData);
-      if (success) {
-        showToast("To'lov bekor qilindi / o'chirildi!", 'success');
-        return true;
-      } else {
-        setAllTeachersData((prev) => ({ ...prev, [tId]: prevTeacherData }));
-        showToast("To'lovni o'chirishda xatolik yuz berdi!", 'error');
-        return false;
-      }
-    } catch (err) {
-      console.error('Failed to delete payment:', err);
       setAllTeachersData((prev) => ({ ...prev, [tId]: prevTeacherData }));
       showToast("Serverga ulanishda xatolik yuz berdi!", 'error');
       return false;
@@ -2708,6 +2538,7 @@ function App() {
           return (
             <AdminDashboard
               allTeachersData={allTeachersData}
+              financeTotals={currentFinanceSummary}
               onSelectTeacher={(tId) => {
                 setSelectedAdminTeacherFilter(tId);
               }}
@@ -2732,15 +2563,7 @@ function App() {
           );
         case 'finance':
           return (
-            <AdminFinance
-              allTeachersData={allTeachersData}
-              onRecordPayment={handleAdminRecordPayment}
-              onDeletePayment={handleAdminDeletePayment}
-              onUpdateStudentPhone={handleAdminUpdateStudentPhone}
-              showToast={showToast}
-              onRefresh={handleAdminRefresh}
-              isSyncing={isSyncing}
-            />
+            <FinanceWorkspace finance={finance} allTeachersData={allTeachersData} />
           );
         case 'attendance':
           return (
@@ -2754,6 +2577,7 @@ function App() {
           return (
             <AdminDashboard
               allTeachersData={allTeachersData}
+              financeTotals={currentFinanceSummary}
               onSelectTeacher={(tId) => {
                 setSelectedAdminTeacherFilter(tId);
               }}
@@ -2887,11 +2711,7 @@ function App() {
         );
       case 'finance':
         return (
-          <TeacherFinanceView
-            groups={filteredGroups}
-            students={filteredStudents}
-            showToast={showToast}
-          />
+          <FinanceWorkspace finance={finance} groups={filteredGroups} students={filteredStudents} />
         );
       case 'settings':
         return (
@@ -2952,6 +2772,10 @@ function App() {
             lang={appLang}
             onSelectLang={handleSetAppLang}
             handleLoginSubmit={handleLoginSubmit}
+            loginEmail={loginEmail}
+            setLoginEmail={setLoginEmail}
+            loginMode={loginMode}
+            setLoginMode={setLoginMode}
             loginPassword={loginPassword}
             setLoginPassword={setLoginPassword}
             loginError={loginError}
@@ -3023,6 +2847,7 @@ function App() {
         />
       )}
 
+      {toast && <div className="app-feedback" role={toast.type==='error'?'alert':'status'}><span>{toast.text}</span><button type="button" aria-label="Xabarni yopish" onClick={()=>setToast(null)}>Yopish</button></div>}
       {/* Main Panel Content */}
       <main className={`main-content ${userRole === 'student' ? 'student-main-content' : ''}`}>
         <div key={activeTab} className="page-fade-in">

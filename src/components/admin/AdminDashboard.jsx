@@ -7,7 +7,6 @@ const UZBEK_MONTHS = [
   'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'
 ];
 
-const TEACHER_IDS = ['teacher1'];
 
 const formatMoneyShort = (amount) => {
   if (amount === undefined || amount === null || isNaN(amount)) return "0 so'm";
@@ -16,10 +15,12 @@ const formatMoneyShort = (amount) => {
 
 const AdminDashboard = ({
   allTeachersData = {},
+  financeTotals = null,
   setActiveTab,
   onRefresh,
   isSyncing = false
 }) => {
+  const TEACHER_IDS = useMemo(()=>Object.keys(allTeachersData).filter(id=>id!=='admin'), [allTeachersData]);
   // 1. Current Month Finance Stats Calculation
   const financeStats = useMemo(() => {
     const now = new Date();
@@ -28,98 +29,8 @@ const AdminDashboard = ({
     const currentMonthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
     const currentMonthName = UZBEK_MONTHS[currentMonth];
 
-    let defaultMonthlyFee = 400000;
-    try {
-      const saved = localStorage.getItem('rsa_default_monthly_fee');
-      if (saved && !isNaN(Number(saved)) && Number(saved) > 0) {
-        defaultMonthlyFee = Number(saved);
-      }
-    } catch {
-      // ignore
-    }
-
-    const parseFee = (val) => {
-      if (val === undefined || val === null) return null;
-      if (typeof val === 'string' && val.trim() === '') return null;
-      const num = Number(val);
-      return (!isNaN(num) && num >= 0) ? num : null;
-    };
-
-    const getPaymentMonthKey = (p) => {
-      if (!p) return '';
-      return p.month || (p.date ? String(p.date).substring(0, 7) : '');
-    };
-
-    let expectedRevenue = 0;
-    let collectedRevenue = 0;
-    let totalRemainingDebt = 0;
-    let debtorsCount = 0;
-    let paidCount = 0;
-
-    // Sum collected revenue across all received payments for currentMonthKey
-    TEACHER_IDS.forEach((tId) => {
-      const tData = allTeachersData[tId] || {};
-      const payments = tData.payments || [];
-      payments.forEach((p) => {
-        if (!p || p.deleted) return;
-        if (getPaymentMonthKey(p) === currentMonthKey) {
-          collectedRevenue += (Number(p.amount) || 0);
-        }
-      });
-    });
-
-    // Sum expected revenue and student debts
-    TEACHER_IDS.forEach((tId) => {
-      const tData = allTeachersData[tId] || {};
-      const groups = (tData.groups || []).filter((g) => !g.deleted);
-      const students = (tData.students || []).filter((s) => !s.deleted);
-      const payments = tData.payments || [];
-
-      const groupsMap = new Map();
-      groups.forEach((g) => groupsMap.set(String(g.id), g));
-
-      students.forEach((s) => {
-        const group = groupsMap.get(String(s.groupId));
-        const sFee = parseFee(s.monthlyFee);
-        const gFee = group ? parseFee(group.monthlyFee) : null;
-        const fee = sFee !== null ? sFee : (gFee !== null ? gFee : defaultMonthlyFee);
-
-        expectedRevenue += fee;
-
-        const studentPayments = payments.filter((p) => {
-          if (!p || p.deleted) return false;
-          if (String(p.studentId) !== String(s.id)) return false;
-          return getPaymentMonthKey(p) === currentMonthKey;
-        });
-
-        const totalPaid = studentPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-        const debt = Math.max(0, fee - totalPaid);
-        totalRemainingDebt += debt;
-
-        if (fee === 0 || totalPaid >= fee) {
-          paidCount++;
-        } else {
-          debtorsCount++;
-        }
-      });
-    });
-
-    const collectionRate = expectedRevenue > 0
-      ? Math.min(100, Math.round((collectedRevenue / expectedRevenue) * 100))
-      : 0;
-
-    return {
-      currentMonthKey,
-      currentMonthName,
-      currentYear,
-      expectedRevenue,
-      collectedRevenue,
-      totalRemainingDebt,
-      collectionRate,
-      debtorsCount,
-      paidCount
-    };
-  }, [allTeachersData]);
+    return {currentMonthKey,currentMonthName,currentYear,expectedRevenue:financeTotals?.accrued||0,collectedRevenue:financeTotals?.income||0,totalRemainingDebt:financeTotals?.debt||0,collectionRate:financeTotals?.accrued>0?Math.round(financeTotals.income/financeTotals.accrued*100):0,debtorsCount:0,paidCount:0};
+  }, [financeTotals]);
 
   // 2. CRM / Leads Stats Calculation
   const leadsStats = useMemo(() => {
@@ -212,7 +123,7 @@ const AdminDashboard = ({
       monthlyExcused,
       monthlyRate
     };
-  }, [allTeachersData]);
+  }, [TEACHER_IDS, allTeachersData]);
 
   return (
     <div className="admin-dashboard-container">
@@ -238,6 +149,7 @@ const AdminDashboard = ({
       </div>
 
       {/* Global 4 Core Stat Cards */}
+      {!financeTotals && <p role="status">Moliya ma’lumotlari yuklanmagan. Moliya bo‘limida ulanishni tekshiring.</p>}
       <section className="admin-stats-grid">
         {/* Card 1: Students */}
         <div className="glass-card admin-stat-card">
@@ -250,7 +162,7 @@ const AdminDashboard = ({
         {/* Card 2: Collected Revenue */}
         <div className="glass-card admin-stat-card">
           <div className="admin-stat-info">
-            <h4 className="admin-stat-label">Kassa Tushumi ({financeStats.currentMonthName})</h4>
+            <h4 className="admin-stat-label">Pul tushumi ({financeStats.currentMonthName})</h4>
             <p className="admin-stat-value" style={{ color: '#059669' }}>
               {formatMoneyShort(financeStats.collectedRevenue)}
             </p>
@@ -285,12 +197,12 @@ const AdminDashboard = ({
         </div>
       </section>
 
-      {/* 1. Kassa va Moliyaviy Nazorat Widget */}
+      {/* 1. Moliyaviy Nazorat Widget */}
       <section className="admin-preview-section">
         <div className="glass-card admin-preview-card">
           <div className="admin-preview-header">
             <div className="admin-preview-title-row">
-              <h3 className="admin-preview-title">Kassa va Moliya</h3>
+              <h3 className="admin-preview-title">Moliya</h3>
               <span className="admin-preview-badge">
                 {financeStats.currentMonthName} {financeStats.currentYear}
               </span>

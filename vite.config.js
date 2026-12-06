@@ -29,6 +29,7 @@ export default defineConfig({
     open: true,
     port: 5173,
     host: true,
+    proxy: { "/api": process.env.API_PROXY_TARGET || "http://localhost:3001" },
   },
 })
 

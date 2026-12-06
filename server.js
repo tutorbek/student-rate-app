@@ -6,44 +6,42 @@ import { fileURLToPath } from 'url';
 import cron from 'node-cron';
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
+import {databaseConfig} from './server/config.js';
+import { createEducationRouter } from './server/finance/education.js';
+import { exportBackup } from './server/finance/backup.js';
+import { createFinanceRouter } from './server/finance/router.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3001;
+const PORT = Number(process.env.PORT) || 3001;
 const DB_DIR = path.join(__dirname, 'storage');
 const DB_FILE = path.join(DB_DIR, 'db.json');
 
 
 // Supabase Configuration
-const SUPABASE_URL = "https://unwonvkemmmtdsinhcnn.supabase.co";
-const SUPABASE_SERVICE_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVud29udmtlbW1tdGRzaW5oY25uIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4Mjk5MzQ5OSwiZXhwIjoyMDk4NTY5NDk5fQ.IncJtVFP8hc-8IHNG8lXYbbPqBXOTfh1mNtYf-XyutA";
+const SUPABASE_URL = process.env.FINANCE_SUPABASE_URL || process.env.SUPABASE_URL || "https://unwonvkemmmtdsinhcnn.supabase.co";
+const supabase = createClient(SUPABASE_URL, process.env.FINANCE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || 'not-configured');
+const pgConfig = databaseConfig();
+const financePool = pgConfig ? new pg.Pool({...pgConfig,max:5}) : null;
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
-const pgConfig = {
-  user: 'postgres.unwonvkemmmtdsinhcnn',
-  host: 'aws-1-eu-central-1.pooler.supabase.com',
-  database: 'postgres',
-  password: 'iGhmDh16rzOAM3ET',
-  port: 6543,
-  ssl: { rejectUnauthorized: false }
-};
-
-const BOT_TOKEN = '7653301007:AAGW3Ov6qe-EfWPyqcaZKimli7CwwaFCPlk';
-const ADMIN_CHAT_ID = '7949632456';
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+const ADMIN_CHAT_ID = process.env.TELEGRAM_ADMIN_CHAT_ID || '';
 
 import { createBotService } from './botService.js';
-const botService = createBotService({
+const botService = BOT_TOKEN ? createBotService({
   supabase,
   botToken: BOT_TOKEN,
   adminChatId: ADMIN_CHAT_ID
-});
+}) : null;
 
 // Middleware
 app.use(cors());
-app.use(express.json({ limit: '50mb' })); // Support large imports if needed
+app.use(express.json({ limit: '50mb' }));
+app.use('/api/finance', createFinanceRouter({pool: financePool, auth: supabase.auth}));
+app.use('/api/education', createEducationRouter({pool:financePool,auth:supabase.auth,secret:process.env.STUDENT_SESSION_SECRET}));
+app.get('/api/health',async(req,res)=>{try{if(!financePool)throw new Error('not configured');await financePool.query('SELECT revision FROM finance.meta WHERE id=1');res.set('Cache-Control','no-store').json({status:'ok',database:true,finance:true});}catch{res.status(503).json({status:'unavailable'});}}); // Support large imports if needed
 
 // Helper: Ensure storage directory and file exist
 const initDb = () => {
@@ -68,62 +66,6 @@ const initDb = () => {
     fs.writeFileSync(DB_FILE, JSON.stringify(defaultData, null, 2));
   }
 };
-
-const CREDENTIALS = {
-  // Super Admin
-  'hammaguruhlar': { role: 'admin' },
-
-  // Teacher (Bekzod)
-  'insight': { role: 'teacher' },
-  'beksila': { role: 'teacher' },
-};
-
-// API: Verify password
-app.post('/api/auth', (req, res) => {
-  const { password } = req.body;
-  if (!password) {
-    return res.status(400).json({ success: false, error: "Parol kiritilmagan!" });
-  }
-  const cleanPassword = password.trim().toLowerCase();
-  const match = CREDENTIALS[cleanPassword];
-  if (match) {
-    res.json({ success: true, role: match.role });
-  } else {
-    res.status(401).json({ success: false, error: "Noto'g'ri parol!" });
-  }
-});
-
-// API: Get entire database
-app.get('/api/db', (req, res) => {
-  try {
-    initDb();
-    const rawData = fs.readFileSync(DB_FILE, 'utf-8');
-    const db = JSON.parse(rawData);
-    res.json(db);
-  } catch (error) {
-    console.error("Failed to read database:", error);
-    res.status(500).json({ error: "Failed to read database file." });
-  }
-});
-
-// API: Save entire database
-app.post('/api/db', (req, res) => {
-  try {
-    initDb();
-    const dbData = req.body;
-
-    // Simple validation (must have core keys)
-    if (!dbData || typeof dbData !== 'object') {
-      return res.status(400).json({ error: "Invalid database format." });
-    }
-
-    fs.writeFileSync(DB_FILE, JSON.stringify(dbData, null, 2));
-    res.json({ success: true });
-  } catch (error) {
-    console.error("Failed to write to database:", error);
-    res.status(500).json({ error: "Failed to save database file." });
-  }
-});
 
 // Telegram Helper: Send Message
 const sendTelegramMessage = async (chatId, text) => {
@@ -170,18 +112,15 @@ const sendTelegramBackupDocument = async (teacherId, data) => {
 };
 
 const runAllBackups = async () => {
-  const teachers = ['teacher1'];
+  if (!financePool) throw new Error('DATABASE_URL is required for backups.');
+  const teachers = (await financePool.query('SELECT teacher_id FROM public.appdata')).rows.map(r=>r.teacher_id);
+  const financeBackup = await exportBackup(financePool);
+  await sendTelegramBackupDocument('finance', financeBackup);
   let successCount = 0;
 
   for (const teacherId of teachers) {
     try {
-      const { data: row, error } = await supabase
-        .from('appdata')
-        .select('data')
-        .eq('teacher_id', teacherId)
-        .maybeSingle();
-
-      if (error) throw error;
+      const row=(await financePool.query('SELECT data FROM public.appdata WHERE teacher_id=$1',[teacherId])).rows[0];
       if (row && row.data) {
         await sendTelegramBackupDocument(teacherId, row.data);
         successCount++;
@@ -197,6 +136,7 @@ const runAllBackups = async () => {
 };
 
 app.post('/api/webhook', async (req, res) => {
+  if (!process.env.TELEGRAM_WEBHOOK_SECRET || req.headers['x-telegram-bot-api-secret-token'] !== process.env.TELEGRAM_WEBHOOK_SECRET) return res.status(401).send('Unauthorized');
   try {
     const update = req.body;
     if (update) {
@@ -211,7 +151,7 @@ app.post('/api/webhook', async (req, res) => {
         }
       }
 
-      await botService.handleTelegramUpdate(update);
+      if (botService) await botService.handleTelegramUpdate(update);
     }
     res.status(200).send('OK');
   } catch (err) {
@@ -221,13 +161,14 @@ app.post('/api/webhook', async (req, res) => {
 });
 
 app.get('/api/set-webhook', async (req, res) => {
+  if (!process.env.CRON_SECRET || req.headers.authorization !== 'Bearer '+process.env.CRON_SECRET) return res.status(401).send('Unauthorized');
   try {
     const protocol = req.headers['x-forwarded-proto'] || 'https';
     const host = req.headers['host'];
     const webhookUrl = `${protocol}://${host}/api/webhook`;
 
     console.log(`[Webhook Register] Registering webhook endpoint: ${webhookUrl}`);
-    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook?url=${webhookUrl}`);
+    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:webhookUrl,secret_token:process.env.TELEGRAM_WEBHOOK_SECRET})});
     const result = await response.json();
 
     if (result.ok) {
@@ -270,10 +211,9 @@ app.get('/api/delete-webhook', async (req, res) => {
 });
 
 app.all('/api/run-backup', async (req, res) => {
-  const isVercelCron = req.headers['x-vercel-cron'] === 'true';
-  const isLocal = !process.env.VERCEL;
+  const authorized = process.env.CRON_SECRET && req.headers.authorization === 'Bearer '+process.env.CRON_SECRET;
 
-  if (!isVercelCron && !isLocal) {
+  if (!authorized) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
@@ -307,7 +247,7 @@ const pollTelegramUpdates = async () => {
               continue;
             }
           }
-          await botService.handleTelegramUpdate(update);
+          if (botService) await botService.handleTelegramUpdate(update);
         }
       }
     } catch (err) {
@@ -366,11 +306,11 @@ if (!process.env.VERCEL) {
   app.listen(PORT, async () => {
     console.log(`Backend server running at http://localhost:${PORT}`);
     initDb();
-    await initSupabaseSchema();
-    pollTelegramUpdates();
-    cron.schedule('0 6 * * *', () => {
+    if (process.env.INIT_LEGACY_SCHEMA === 'true' && pgConfig) await initSupabaseSchema();
+    if (BOT_TOKEN) pollTelegramUpdates();
+    if (financePool && BOT_TOKEN) cron.schedule('0 6 * * *', () => {
       console.log('[Backup Cron] Starting daily 6:00 AM Tashkent time backup...');
-      runAllBackups();
+      runAllBackups().catch(error=>console.error('[Backup]',error.message));
     }, {
       scheduled: true,
       timezone: "Asia/Tashkent"

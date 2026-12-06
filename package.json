@@ -4,10 +4,13 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"vite --open\" \"node server.js\"",
+    "dev": "concurrently \"vite --open\" \"node --env-file-if-exists=.env server.js\"",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:finance": "node --test tests/finance/*.test.mjs",
+    "finance:admin": "node --env-file-if-exists=.env --env-file-if-exists=.env.admin scripts/finance-admin.mjs",
+    "test:finance:ui": "playwright test --config playwright.finance.config.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.0",
@@ -20,6 +23,8 @@
     "react-dom": "^19.2.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@playwright/test": "1.65.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.2",

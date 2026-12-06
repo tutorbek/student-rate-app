@@ -9,7 +9,6 @@ const UZBEK_MONTHS = [
   'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'
 ];
 
-const TEACHER_IDS = ['teacher1'];
 const TEACHER_LABELS = {
   'teacher1': 'Bekzod',
 };
@@ -19,6 +18,7 @@ const AdminAttendance = ({
   selectedTeacherFilter = 'all',
   showToast
 }) => {
+  const TEACHER_IDS = useMemo(()=>Object.keys(allTeachersData).filter(id=>id!=='admin'), [allTeachersData]);
   const [activeTeacherFilter, setActiveTeacherFilter] = useState(selectedTeacherFilter || 'all');
   const [selectedGroupId, setSelectedGroupId] = useState('all');
   const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth());
@@ -44,7 +44,7 @@ const AdminAttendance = ({
     });
 
     return list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
-  }, [allTeachersData, activeTeacherFilter]);
+  }, [TEACHER_IDS, allTeachersData, activeTeacherFilter]);
 
   // If selected group is not in available groups, reset to 'all'
   React.useEffect(() => {
@@ -112,7 +112,7 @@ const AdminAttendance = ({
 
     // Sort descending by date
     return sessions.sort((a, b) => b.date.localeCompare(a.date));
-  }, [allTeachersData, activeTeacherFilter, selectedGroupId, selectedMonth, selectedYear]);
+  }, [TEACHER_IDS, allTeachersData, activeTeacherFilter, selectedGroupId, selectedMonth, selectedYear]);
 
   // High-level metrics for the selected view
   const metrics = useMemo(() => {

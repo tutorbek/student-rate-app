@@ -75,7 +75,7 @@
   border-radius: var(--radius-xl, 22px);
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
+
   box-sizing: border-box;
 }
 
@@ -115,7 +115,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
   white-space: nowrap;
   user-select: none;
 }
@@ -152,7 +153,8 @@
   justify-content: space-between;
   flex: 1;
   gap: 8px;
-  transition: border-color var(--transition-fast);
+
+  transition: color 120ms, background-color 120ms;
   box-sizing: border-box;
 }
 
@@ -194,12 +196,13 @@
   border-radius: 10px;
   overflow: hidden;
   height: 40px;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-stepper-row:focus-within {
   border-color: var(--apple-blue);
-  box-shadow: 0 0 0 3px rgba(1, 113, 227, 0.12);
+
 }
 
 .calc-step-btn {
@@ -214,7 +217,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s ease, color 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
   flex-shrink: 0;
   user-select: none;
 }
@@ -260,12 +264,13 @@
   border-radius: 10px;
   height: 40px;
   overflow: hidden;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-price-input-wrap:focus-within {
   border-color: var(--apple-blue);
-  box-shadow: 0 0 0 3px rgba(1, 113, 227, 0.12);
+
 }
 
 .calc-price-input {
@@ -317,15 +322,16 @@
   height: 20px;
   border-radius: 50%;
   background: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+
   border: 0.5px solid rgba(0, 0, 0, 0.06);
   cursor: grab;
-  transition: transform 0.1s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-range-slider:active::-webkit-slider-thumb {
   cursor: grabbing;
-  transform: scale(1.1);
+
 }
 
 .calc-slider-ticks {
@@ -342,7 +348,8 @@
   font-weight: 500;
   cursor: pointer;
   user-select: none;
-  transition: color 0.15s ease, font-weight 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-tick-mark:hover {
@@ -365,9 +372,9 @@
 
 /* Hero Card: Teacher's Primary Take-Home (Apple Minimalist Light & Dark) */
 .calc-hero-clean {
-  background: linear-gradient(135deg, rgba(1, 113, 227, 0.06) 0%, rgba(1, 113, 227, 0.02) 100%), var(--bg-card);
+  background: var(--bg-card);
   border: 1.5px solid rgba(1, 113, 227, 0.2);
-  box-shadow: 0 4px 20px rgba(1, 113, 227, 0.06);
+
   border-radius: var(--radius-lg, 16px);
   padding: 18px 20px;
   display: flex;
@@ -433,17 +440,18 @@
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   box-sizing: border-box;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-payout-card.advance {
   border-color: rgba(1, 113, 227, 0.2);
-  background: linear-gradient(135deg, rgba(1, 113, 227, 0.05) 0%, rgba(1, 113, 227, 0.01) 100%), var(--bg-card);
+  background: var(--bg-card);
 }
 
 .calc-payout-card.remaining {
   border-color: rgba(52, 199, 89, 0.25);
-  background: linear-gradient(135deg, rgba(52, 199, 89, 0.05) 0%, rgba(52, 199, 89, 0.01) 100%), var(--bg-card);
+  background: var(--bg-card);
 }
 
 .calc-payout-header {
@@ -481,7 +489,8 @@
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
   user-select: none;
   border: 1px solid transparent;
 }
@@ -499,16 +508,17 @@
 }
 
 .calc-payout-date-btn:hover {
-  transform: translateY(-1px);
+
   filter: brightness(0.96);
 }
 
 .calc-date-chevron {
-  transition: transform 0.2s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-date-chevron.rotate {
-  transform: rotate(180deg);
+
 }
 
 .calc-payout-amount {
@@ -578,13 +588,15 @@
 .calc-payout-bar-advance {
   height: 100%;
   background: var(--apple-blue);
-  transition: width 0.3s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-payout-bar-remaining {
   height: 100%;
   background: #059669;
-  transition: width 0.3s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 /* Secondary Stats (Dual 50/50 Grid) */
@@ -700,7 +712,8 @@
   border-bottom: 1px solid var(--border-color-subtle);
   border-radius: var(--radius-md, 10px);
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
   user-select: none;
   box-sizing: border-box;
 }
@@ -714,7 +727,7 @@
 }
 
 .calc-group-row:active {
-  transform: scale(0.995);
+
 }
 
 .calc-group-row-left {
@@ -800,12 +813,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.15s ease, color 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-group-row:hover .calc-group-row-arrow {
   color: var(--apple-blue);
-  transform: translateX(2px);
+
 }
 
 /* Studentlar Bo'yicha Card Elements */
@@ -819,7 +833,8 @@
   padding: 8px 12px;
   margin-bottom: 10px;
   color: var(--text-tertiary);
-  transition: border-color 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
   box-sizing: border-box;
 }
 
@@ -849,7 +864,8 @@
   line-height: 1;
   cursor: pointer;
   padding: 0 4px;
-  transition: color 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
   user-select: none;
 }
 
@@ -881,7 +897,8 @@
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
   user-select: none;
   box-sizing: border-box;
 }
@@ -905,7 +922,8 @@
   border-bottom: 1px solid var(--border-color-subtle);
   border-radius: var(--radius-md, 10px);
   cursor: pointer;
-  transition: background 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
   user-select: none;
   box-sizing: border-box;
 }
@@ -1019,7 +1037,7 @@
   flex-direction: column;
   gap: 14px;
   border-radius: var(--radius-xl, 22px);
-  box-shadow: var(--shadow-modal);
+
   position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -1149,13 +1167,14 @@
   background: var(--bg-secondary, #F9FAFB);
   border: 1px solid var(--border-color);
   color: var(--text-tertiary);
-  transition: all 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .calc-student-search-wrap:focus-within {
   border-color: var(--apple-blue);
   background: var(--bg-card);
-  box-shadow: 0 0 0 3px rgba(1, 113, 227, 0.12);
+
 }
 
 .calc-student-search-input {
@@ -1303,20 +1322,17 @@
   inset: 0;
   z-index: 2500;
   background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+
+
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
   box-sizing: border-box;
-  animation: calOverlayFade 0.18s ease-out forwards;
+
 }
 
-@keyframes calOverlayFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+
 
 .calc-mini-calendar-popover {
   position: relative;
@@ -1325,25 +1341,16 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl, 20px);
-  box-shadow: var(--shadow-modal);
+
   padding: 18px 18px 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  animation: calScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
   box-sizing: border-box;
 }
 
-@keyframes calScaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.94) translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
+
 
 .cal-mini-header {
   display: flex;
@@ -1363,7 +1370,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .cal-mini-nav-btn:hover {
@@ -1436,7 +1444,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.12s ease;
+
+  transition: color 120ms, background-color 120ms;
   user-select: none;
 }
 
@@ -1456,14 +1465,14 @@
   background: var(--apple-blue);
   color: #FFFFFF;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(1, 113, 227, 0.4);
+
 }
 
 .cal-mini-cell.selected.salary {
   background: #059669;
   color: #FFFFFF;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+
 }
 
 .cal-mini-footer {
@@ -1499,7 +1508,8 @@
   background: var(--bg-secondary);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.12s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .cal-mini-preset-chip:hover {
@@ -1522,7 +1532,8 @@
   cursor: pointer;
   padding: 3px 8px;
   border-radius: 6px;
-  transition: background 0.15s ease;
+
+  transition: color 120ms, background-color 120ms;
 }
 
 .cal-mini-close-btn:hover {
@@ -2072,13 +2083,13 @@
 
 [data-theme="dark"] .calc-range-slider::-webkit-slider-thumb {
   background: #E8EAED;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+
 }
 
 [data-theme="dark"] .calc-hero-clean {
-  background: linear-gradient(135deg, rgba(1, 113, 227, 0.12) 0%, rgba(1, 113, 227, 0.04) 100%), #202124;
+  background: var(--bg-card);
   border-color: rgba(1, 113, 227, 0.35);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+
 }
 
 [data-theme="dark"] .calc-hero-label {
@@ -2199,7 +2210,7 @@
 [data-theme="dark"] .calc-mini-calendar-popover {
   background: #252629;
   border-color: #363739;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+
 }
 
 [data-theme="dark"] .cal-mini-nav-btn {
@@ -2241,3 +2252,5 @@
   color: #E8EAED;
   background: #303134;
 }
+
+.finance-calculator-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

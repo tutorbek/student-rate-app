@@ -17,7 +17,6 @@ import {
   filterAndSortLeads
 } from '../../utils/leadsUtils';
 
-const TEACHER_IDS = ['teacher1'];
 const TEACHER_LABELS = {
   'teacher1': "Bekzod",
 };
@@ -52,6 +51,7 @@ const AdminLeads = ({
   showToast,
   setActiveTab
 }) => {
+  const TEACHER_IDS = useMemo(()=>Object.keys(allTeachersData).filter(id=>id!=='admin'), [allTeachersData]);
   // Filters & State
   const [statusFilter, setStatusFilter] = useState('all');
   const [subjectFilter, setSubjectFilter] = useState('all');
@@ -110,7 +110,7 @@ const AdminLeads = ({
       map[tId] = t.teacherProfile?.fullName || TEACHER_LABELS[tId] || tId;
     });
     return map;
-  }, [allTeachersData]);
+  }, [TEACHER_IDS, allTeachersData]);
 
   // KPI Calculations
   const kpis = useMemo(() => {
@@ -202,11 +202,11 @@ const AdminLeads = ({
         createdAt: now
       };
       if (onAddLead) {
-        await onAddLead(newLead);
+        if (await onAddLead(newLead) === false) { setIsProcessing(false); return; }
       }
     } else if (leadModal?.mode === 'edit' && leadModal.lead) {
       if (onUpdateLead) {
-        await onUpdateLead(leadModal.lead.id, leadPayload);
+        if (await onUpdateLead(leadModal.lead.id, leadPayload) === false) { setIsProcessing(false); return; }
       }
     }
 
@@ -307,7 +307,7 @@ const AdminLeads = ({
     };
 
     if (onConvertLeadToStudent) {
-      await onConvertLeadToStudent(lead.id, studentPayload);
+      if (await onConvertLeadToStudent(lead.id, studentPayload) === false) { setIsProcessing(false); return; }
     }
 
     setIsProcessing(false);
@@ -713,7 +713,7 @@ const AdminLeads = ({
                             <button
                               type="button"
                               className="btn-view-group-link scale-active"
-                              onClick={() => setActiveTab('groups')}
+                              onClick={() => setActiveTab('finance')}
                             >
                               Guruh
                             </button>
@@ -1089,7 +1089,7 @@ const AdminLeads = ({
                           className="btn btn-sm btn-secondary scale-active"
                           onClick={() => {
                             setConvertModal(null);
-                            setActiveTab('groups');
+                            setActiveTab('finance');
                           }}
                         >
                           Guruhlar bo'limiga o'tish
