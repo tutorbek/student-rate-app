@@ -26,7 +26,7 @@ const supabase = createClient(SUPABASE_URL, process.env.FINANCE_SUPABASE_ANON_KE
 const pgConfig = databaseConfig();
 const financePool = pgConfig ? new pg.Pool({...pgConfig,max:5}) : null;
 
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+const BOT_TOKEN = process.env.DISABLE_TELEGRAM_BOT === 'true' ? '' : (process.env.TELEGRAM_BOT_TOKEN || '');
 const ADMIN_CHAT_ID = process.env.TELEGRAM_ADMIN_CHAT_ID || '';
 
 import { createBotService } from './botService.js';
