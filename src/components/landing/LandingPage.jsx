@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { getLandingText, getPricingBreakdown } from '../../constants/landingTranslations';
 import './LandingPage.css';
+import PublicHeader from '../common/PublicHeader';
 
 export default function LandingPage({
   onNavigateToLogin,
@@ -8,7 +9,6 @@ export default function LandingPage({
   onSelectLang: propOnSelectLang,
 }) {
   const containerRef = useRef(null);
-  const langDropdownRef = useRef(null);
   const [tutorCount, setTutorCount] = useState(1);
   const [localLang, setLocalLang] = useState(() => {
     try {
@@ -17,38 +17,9 @@ export default function LandingPage({
     } catch {}
     return 'en';
   });
-  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
 
   const activeLang = propLang || localLang;
   const t = (key) => getLandingText(key, activeLang);
-
-  // Smooth scroll directly so section top lands flush against sticky navbar bottom
-  const scrollToTarget = useCallback((hash) => {
-    if (!hash || hash.length <= 1) return;
-
-    if (hash === '#top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    const target = document.querySelector(hash);
-    if (!target) return;
-
-    const navEl = document.querySelector('.nav');
-    const navH = navEl ? Math.round(navEl.getBoundingClientRect().height) : 60;
-    const pageY = window.pageYOffset || window.scrollY || document.documentElement.scrollTop || 0;
-    const destY = Math.max(0, Math.round(target.getBoundingClientRect().top + pageY - navH));
-
-    window.scrollTo({
-      top: destY,
-      behavior: 'smooth',
-    });
-  }, []);
-
-  const handleNavClick = (e, hash) => {
-    e.preventDefault();
-    scrollToTarget(hash);
-  };
 
   const handleSelectLang = (selectedLang) => {
     if (propOnSelectLang) {
@@ -60,7 +31,6 @@ export default function LandingPage({
         document.documentElement.lang = selectedLang;
       } catch {}
     }
-    setIsLangMenuOpen(false);
   };
 
   useEffect(() => {
@@ -69,25 +39,7 @@ export default function LandingPage({
     } catch {}
   }, [activeLang]);
 
-  useEffect(() => {
-    if (!isLangMenuOpen) return;
-    const handleClickOutside = (e) => {
-      if (langDropdownRef.current && !langDropdownRef.current.contains(e.target)) {
-        setIsLangMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setIsLangMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isLangMenuOpen]);
+
 
   const displayCount = typeof tutorCount === 'number' && tutorCount >= 1 ? tutorCount : 1;
   const calculatedTotal = (16.95 + Math.max(0, displayCount - 1) * 4.95).toFixed(2);
@@ -186,145 +138,7 @@ export default function LandingPage({
 
   return (
     <div ref={containerRef} className="landing-root">
-      {/* Navbar: 1:1 copy of epchil.com */}
-      <header className="nav" data-scene="nav">
-        <div className="nav-in">
-          <a
-            className="nav-brand"
-            href="#top"
-            onClick={(e) => handleNavClick(e, '#top')}
-            aria-label="EPCHIL COM: sahifa boshiga"
-          >
-            <span className="nav-logo">
-              <img
-                src="/apple-touch-icon.png"
-                alt="Epchil Logo"
-                className="nav-logo-icon"
-                width="28"
-                height="28"
-              />
-              EPCHIL <span className="logo-badge">COM</span>
-            </span>
-          </a>
-
-          {/* Section Navigation Buttons (Desktop) */}
-          <nav className="nav-links" aria-label="Asosiy bo'limlar">
-            <a
-              href="#imkoniyatlar"
-              onClick={(e) => handleNavClick(e, '#imkoniyatlar')}
-              className="nav-link-btn"
-            >
-              {t('nav_sec_modules')}
-            </a>
-            <a
-              href="#narx"
-              onClick={(e) => handleNavClick(e, '#narx')}
-              className="nav-link-btn"
-            >
-              {t('nav_sec_pricing')}
-            </a>
-            <a
-              href="#savollar"
-              onClick={(e) => handleNavClick(e, '#savollar')}
-              className="nav-link-btn"
-            >
-              {t('nav_sec_faq')}
-            </a>
-            <a
-              href="#aloqa"
-              onClick={(e) => handleNavClick(e, '#aloqa')}
-              className="nav-link-btn"
-            >
-              {t('nav_sec_contact')}
-            </a>
-          </nav>
-
-          <div className="nav-actions">
-            {/* Language Selector: Minimal, text + single arrow only, options: uz / ru / eng */}
-            <div className="nav-lang-dropdown" ref={langDropdownRef}>
-              <button
-                type="button"
-                className="nav-lang-btn"
-                onClick={() => setIsLangMenuOpen((prev) => !prev)}
-                aria-expanded={isLangMenuOpen}
-                aria-haspopup="menu"
-                aria-label="Tilni tanlash / Выбор языка / Select language"
-              >
-                <span className="nav-lang-current">{activeLang.toUpperCase()}</span>
-                <svg
-                  className={`nav-lang-arrow ${isLangMenuOpen ? 'open' : ''}`}
-                  width="8"
-                  height="8"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </button>
-
-              {isLangMenuOpen && (
-                <div className="nav-lang-menu" role="menu">
-                  <button
-                    type="button"
-                    className={`nav-lang-item ${activeLang === 'en' ? 'active' : ''}`}
-                    onClick={() => handleSelectLang('en')}
-                    role="menuitem"
-                  >
-                    ENG
-                  </button>
-                  <button
-                    type="button"
-                    className={`nav-lang-item ${activeLang === 'uz' ? 'active' : ''}`}
-                    onClick={() => handleSelectLang('uz')}
-                    role="menuitem"
-                  >
-                    UZ
-                  </button>
-                  <button
-                    type="button"
-                    className={`nav-lang-item ${activeLang === 'ru' ? 'active' : ''}`}
-                    onClick={() => handleSelectLang('ru')}
-                    role="menuitem"
-                  >
-                    RU
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <a
-              className="nav-btn"
-              href={onNavigateToLogin ? '#login' : 'https://epchilrobot.uz/'}
-              data-app
-              rel="noopener"
-            >
-              <span className="nav-lab">{t('nav_login')}</span>
-              <span className="nav-circ">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </span>
-            </a>
-          </div>
-        </div>
-
-      </header>
+      <PublicHeader lang={activeLang} onSelectLang={handleSelectLang} onNavigate={onNavigateToLogin} />
 
       <main>
         {/* 1. HERO (white): who it is for, what it does, one action + visual showcase */}
@@ -356,7 +170,6 @@ export default function LandingPage({
             {/* Visual SaaS Showcase: Calendar Wireframe + Students Card (TutorBird authentic style) */}
             <div className="hero-showcase" aria-hidden="true">
               <div className="hero-dots" />
-              <div className="hero-blob" />
 
               {/* Hand-drawn Accent 1: Soft curved ribbon (inspired by user screenshot 1) */}
               <svg className="hero-doodle-curve" width="110" height="110" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -826,29 +639,23 @@ export default function LandingPage({
           {/* Hand-drawn Growth Zigzag Accent (Image 3 inspired) */}
           <div className="how-zigzag-wrap" aria-hidden="true">
             <svg className="how-zigzag-svg" width="180" height="240" viewBox="0 0 180 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="howZigzagGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#F59E0B" />
-                  <stop offset="100%" stopColor="#EA580C" />
-                </linearGradient>
-              </defs>
               <path
                 d="M20 220 L20 160 C20 142 36 126 50 130 C64 134 70 152 78 154 C86 156 100 96 112 86 C122 78 126 104 134 108 C142 112 154 36 166 28 C172 24 176 34 176 44"
-                stroke="url(#howZigzagGrad)"
+                stroke="var(--b)"
                 strokeWidth="3.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
                 d="M29 224 L29 168 C29 152 43 138 56 142 C68 146 74 160 81 162 C88 164 102 106 114 96 C124 88 128 112 135 116 C143 120 154 48 166 40 C172 36 176 44 176 54"
-                stroke="url(#howZigzagGrad)"
+                stroke="var(--b)"
                 strokeWidth="3.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
                 d="M38 228 L38 176 C38 162 50 150 62 154 C72 158 78 168 84 170 C90 172 104 116 116 106 C126 98 130 120 136 124 C144 128 154 60 166 52 C172 48 176 54 176 64"
-                stroke="url(#howZigzagGrad)"
+                stroke="var(--b)"
                 strokeWidth="3.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -882,30 +689,6 @@ export default function LandingPage({
 
         {/* 5. ONLAYN TOʻLOVLAR VA TOʻLOVLAR NAZORATI (light) */}
         <section className="sc pay-sc" id="tolovlar" data-bg="g" data-scene="payments">
-          {/* Giant Hand-drawn Organic Backdrop Blob (Image inspired) */}
-          <div className="pay-organic-blob-wrap" aria-hidden="true">
-            <svg
-              className="pay-organic-blob-svg"
-              viewBox="0 0 1024 768"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <linearGradient id="payBlobGrad" x1="100%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#0B3BFF" stopOpacity="0.08" />
-                  <stop offset="45%" stopColor="#0EA5E9" stopOpacity="0.065" />
-                  <stop offset="80%" stopColor="#14B8A6" stopOpacity="0.05" />
-                  <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.015" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M 46 0 C 46 75, 100 140, 230 162 C 360 184, 440 230, 475 325 C 510 420, 488 540, 512 620 C 535 700, 630 710, 770 692 C 890 675, 965 650, 1024 610 L 1024 0 Z"
-                fill="url(#payBlobGrad)"
-                stroke="rgba(11, 59, 255, 0.07)"
-                strokeWidth="1.5"
-              />
-            </svg>
-          </div>
           <div className="ghost ol" aria-hidden="true">
             {t('pay_ghost')}
           </div>
@@ -1205,16 +988,9 @@ export default function LandingPage({
           {/* Hand-drawn Squiggly Ribbon Accent (Image 1 inspired) */}
           <div className="faq-ribbon-wrap" aria-hidden="true">
             <svg className="faq-ribbon-svg" width="220" height="260" viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="faqRibbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#0B3BFF" stopOpacity="0.18" />
-                  <stop offset="60%" stopColor="#0B3BFF" stopOpacity="0.10" />
-                  <stop offset="100%" stopColor="#0B3BFF" stopOpacity="0.03" />
-                </linearGradient>
-              </defs>
               <path
                 d="M 32 245 C 32 190, 180 195, 185 135 C 190 75, 55 90, 50 48 C 45 15, 150 25, 190 18"
-                stroke="url(#faqRibbonGrad)"
+                stroke="var(--b)" opacity="0.16"
                 strokeWidth="28"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -1321,7 +1097,6 @@ export default function LandingPage({
 
         {/* 10. FINAL CTA + FOOTER (white) */}
         <section className="sc cta" id="boglanish" data-bg="w" data-scene="final">
-          {/* Bottom Organic Teal Wave Blob Accent (User inspired) */}
           <div className="cta-organic-blob-wrap" aria-hidden="true">
             <svg
               className="cta-organic-blob-svg"
@@ -1330,16 +1105,9 @@ export default function LandingPage({
               xmlns="http://www.w3.org/2000/svg"
               preserveAspectRatio="none"
             >
-              <defs>
-                <linearGradient id="ctaOrganicGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#3FC5C6" stopOpacity="0.95" />
-                  <stop offset="60%" stopColor="#2BB8B9" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#1E9E9F" stopOpacity="0.80" />
-                </linearGradient>
-              </defs>
               <path
                 d="M 1024 160 C 960 115, 880 85, 760 72 C 620 58, 530 80, 505 165 C 480 250, 502 360, 470 455 C 435 550, 350 595, 220 620 C 90 645, 40 705, 35 768 L 1024 768 Z"
-                fill="url(#ctaOrganicGrad)"
+                fill="var(--b)"
               />
               <path
                 d="M 1024 220 C 970 185, 900 155, 800 145 C 680 135, 600 155, 570 230 C 540 310, 560 410, 530 495 C 495 580, 420 620, 310 650 C 190 680, 140 725, 120 768"
@@ -1357,7 +1125,7 @@ export default function LandingPage({
               <span className="cta-hl">
                 {t('final_cta_h2_hl')}
                 <svg className="cta-swoosh-svg" viewBox="0 0 240 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <path d="M 4 11 C 60 5, 170 4, 236 10" stroke="#0B3BFF" strokeWidth="3.5" strokeLinecap="round" opacity="0.65" />
+                  <path d="M 4 11 C 60 5, 170 4, 236 10" stroke="#0171E3" strokeWidth="3.5" strokeLinecap="round" opacity="0.65" />
                 </svg>
               </span>{' '}
               {t('final_cta_h2_p2')}

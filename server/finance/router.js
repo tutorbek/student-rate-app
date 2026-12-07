@@ -1,8 +1,9 @@
+import { createSmsRouter } from "./sms.js";
 import { Router } from "express";
 import { FinanceError, teacherView, report } from "./domain.js";
-import { readSnapshot, runCommand } from "./repository.js";
+import { readSnapshot, readBillingSnapshot, runCommand } from "./repository.js";
 
-export function createFinanceRouter({ pool, auth }) {
+export function createFinanceRouter({ pool, auth, smsProvider, smsNow }) {
   const router = Router();
   router.use(async (req, res, next) => {
     if (!pool)
@@ -25,6 +26,10 @@ export function createFinanceRouter({ pool, auth }) {
       res.status(401).json({ error: "Sessiyani tekshirib bo‘lmadi." });
     }
   });
+  router.use(
+    "/sms",
+    createSmsRouter({ pool, provider: smsProvider, now: smsNow }),
+  );
   router.get("/session", async (req, res, next) => {
     try {
       const { actor, state } = await readSnapshot(pool, req.financeUser);
@@ -35,6 +40,15 @@ export function createFinanceRouter({ pool, auth }) {
             ? state.teachers.find((t) => t.id === actor.teacherId)?.legacyId
             : null,
       });
+    } catch (e) {
+      next(e);
+    }
+  });
+  router.get("/billing", async (req, res, next) => {
+    try {
+      res
+        .set("Cache-Control", "no-store")
+        .json(await readBillingSnapshot(pool, req.financeUser));
     } catch (e) {
       next(e);
     }

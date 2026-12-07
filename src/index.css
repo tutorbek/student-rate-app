@@ -709,6 +709,7 @@ body:has(.modal-overlay) .mobile-bottom-navbar,
 body:has(.modal-content) .mobile-bottom-navbar,
 body:has(.sheet-backdrop) .mobile-bottom-navbar,
 body:has([role="dialog"]) .mobile-bottom-navbar,
+body:has(dialog[open]) .mobile-bottom-navbar,
 body:has(.profile-pin-overlay) .mobile-bottom-navbar {
   display: none !important;
   visibility: hidden !important;

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
-import { membership } from "./repository.js";
+import { membership, readBillingSnapshot } from "./repository.js";
 import { FinanceError } from "./domain.js";
 import {
   AVATAR_GALLERY_IMAGES,
@@ -34,15 +34,15 @@ export function studentProjection(data, groupId) {
   if (!groups.length) throw new FinanceError("Guruh topilmadi.", 403);
   const students = (data.students || [])
     .filter((s) => String(s.groupId) === groupId && !s.deleted)
-    .map((s) =>
-      Object.fromEntries(
+    .map((s) => ({
+      hasPin: Boolean(s.pin),
+      ...Object.fromEntries(
         [
           "id",
           "name",
           "groupId",
           "emoji",
           "color",
-          "pin",
           "pinUpdatedAt",
           "pinResetAt",
           "deviceId",
@@ -53,7 +53,7 @@ export function studentProjection(data, groupId) {
           .filter((k) => s[k] !== undefined)
           .map((k) => [k, s[k]]),
       ),
-    );
+    }));
   const ids = new Set(students.map((s) => String(s.id)));
   const teacherProfile = Object.fromEntries(
     [
@@ -191,6 +191,108 @@ export function createEducationRouter({ pool, auth, secret }) {
       });
     }),
   );
+  const pinAttempts = new Map();
+  const pinStamp = (student) =>
+    createHmac("sha256", secret)
+      .update(
+        JSON.stringify([student.pin, student.pinUpdatedAt, student.pinResetAt]),
+      )
+      .digest("hex");
+  const billingStudent = async (claims) => {
+    const data = (
+      await pool.query("SELECT data FROM public.appdata WHERE teacher_id=$1", [
+        claims.teacherId,
+      ])
+    ).rows[0]?.data;
+    const group = data?.groups?.find(
+      (g) => String(g.id) === claims.groupId && !g.deleted,
+    );
+    const student = data?.students?.find(
+      (s) =>
+        String(s.id) === claims.studentId &&
+        String(s.groupId) === claims.groupId &&
+        !s.deleted,
+    );
+    if (!group || !student) throw new FinanceError("O‘quvchi topilmadi.", 403);
+    return student;
+  };
+  router.post(
+    "/student-billing-session",
+    wrap(async (req, res) => {
+      const group = verifyGroup(req.body.token, secret);
+      const claims = {
+        teacherId: group.teacherId,
+        groupId: group.groupId,
+        studentId: String(req.body.studentId || ""),
+      };
+      const student = await billingStudent(claims);
+      const key = JSON.stringify([
+        claims.teacherId,
+        claims.groupId,
+        claims.studentId,
+      ]);
+      const now = Date.now();
+      for (const [k, v] of pinAttempts)
+        if (v.until <= now) pinAttempts.delete(k);
+      const attempt = pinAttempts.get(key) || {
+        count: 0,
+        until: now + 15 * 60 * 1000,
+      };
+      if (attempt.count >= 5)
+        throw new FinanceError(
+          "PIN urinishlari tugadi. 15 daqiqadan so‘ng qayta urinib ko‘ring.",
+          429,
+        );
+      if (
+        !student.pin ||
+        String(student.pin).padStart(4, "0") !== String(req.body.pin || "")
+      ) {
+        attempt.count++;
+        pinAttempts.set(key, attempt);
+        throw new FinanceError("PIN-kodni tekshiring.", 403);
+      }
+      pinAttempts.delete(key);
+      res
+        .set("Cache-Control", "no-store")
+        .json({
+          token: signGroup(
+            { ...claims, purpose: "billing", stamp: pinStamp(student) },
+            secret,
+          ),
+        });
+    }),
+  );
+  router.post(
+    "/student-billing",
+    wrap(async (req, res) => {
+      const claims = verifyGroup(req.body.token, secret);
+      if (claims.purpose !== "billing" || !claims.studentId)
+        throw new FinanceError("Profilga PIN bilan qayta kiring.", 403);
+      const student = await billingStudent(claims);
+      if (!student.pin || claims.stamp !== pinStamp(student))
+        throw new FinanceError("Profilga PIN bilan qayta kiring.", 403);
+      let snapshot;
+      try {
+        snapshot = await readBillingSnapshot(pool, null, claims);
+      } catch (e) {
+        if (e.status !== 404) throw e;
+        snapshot = { state: { rows: [] } };
+      }
+      res
+        .set("Cache-Control", "no-store")
+        .json({
+          rows: snapshot.state.rows.map(
+            ({ id, configured, dueDate, nextDueDate, paid }) => ({
+              id,
+              configured,
+              dueDate,
+              nextDueDate,
+              paid,
+            }),
+          ),
+        });
+    }),
+  );
   router.post(
     "/student-data",
     wrap(async (req, res) => {
@@ -250,8 +352,12 @@ export function createEducationRouter({ pool, auth, secret }) {
               a.cdnPath === p.avatarKey ||
               a.legacyPath === p.avatarKey,
           );
-          const custom = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.avatarKey||'') && p.avatarKey.length<=3000000;
-        if (index < 0 && (!custom || p.action!=='avatar')) throw new FinanceError("Avatar topilmadi.");
+          const custom =
+            /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(
+              p.avatarKey || "",
+            ) && p.avatarKey.length <= 3000000;
+          if (index < 0 && (!custom || p.action !== "avatar"))
+            throw new FinanceError("Avatar topilmadi.");
           const price = getAvatarGalleryPrice(index),
             unlocked = student.unlockedAvatars || [];
           if (price > 0 && !unlocked.includes(p.avatarKey)) {

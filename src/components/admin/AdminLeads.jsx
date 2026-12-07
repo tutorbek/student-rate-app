@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import ProjectSelect from '../common/ProjectSelect';
 import { useModalDismiss } from '../../hooks/useModalDismiss';
 import {
   LEAD_STATUSES,
@@ -831,7 +832,8 @@ const AdminLeads = ({
               </button>
             </div>
 
-            <form onSubmit={handleSaveLead} className="leads-modal-form modal-body-scrollable">
+            <form onSubmit={handleSaveLead} className="leads-modal-form lead-editor-form">
+              <div className="lead-editor-fields modal-body-scrollable">
               {/* Ismi */}
               <div className="form-group">
                 <label className="form-label">
@@ -887,16 +889,14 @@ const AdminLeads = ({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Qiziqqan fani / yo'nalishi</label>
-                  <select
-                    className="form-input"
+                  <label className="form-label" htmlFor="lead-subject">Qiziqqan fani / yo'nalishi</label>
+                  <ProjectSelect
+                    id="lead-subject"
+                    label="Qiziqqan fani / yo'nalishi"
                     value={leadSubject}
-                    onChange={(e) => setLeadSubject(e.target.value)}
-                  >
-                    {SUBJECT_OPTIONS.map((sub) => (
-                      <option key={sub} value={sub}>{sub}</option>
-                    ))}
-                  </select>
+                    onChange={setLeadSubject}
+                    options={SUBJECT_OPTIONS.map(value => ({value, label: value}))}
+                  />
                 </div>
               </div>
 
@@ -917,48 +917,39 @@ const AdminLeads = ({
               {/* Ustoz va Qayerdan eshitgani */}
               <div className="form-row-two">
                 <div className="form-group">
-                  <label className="form-label">Qiziqqan ustozi</label>
-                  <select
-                    className="form-input"
+                  <label className="form-label" htmlFor="lead-teacher">Qiziqqan ustozi</label>
+                  <ProjectSelect
+                    id="lead-teacher"
+                    label="Qiziqqan ustozi"
                     value={leadTeacherId}
-                    onChange={(e) => setLeadTeacherId(e.target.value)}
-                  >
-                    <option value="any">Ixtiyoriy / Biriktirilmagan</option>
-                    {TEACHER_IDS.map((tId) => (
-                      <option key={tId} value={tId}>{teachersMap[tId] || tId}</option>
-                    ))}
-                  </select>
+                    onChange={setLeadTeacherId}
+                    options={[{value: 'any', label: 'Ixtiyoriy / Biriktirilmagan'}, ...TEACHER_IDS.map(value => ({value, label: teachersMap[value] || value}))]}
+                  />
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Qayerdan eshitdi?</label>
-                  <select
-                    className="form-input"
+                  <label className="form-label" htmlFor="lead-source">Qayerdan eshitdi?</label>
+                  <ProjectSelect
+                    id="lead-source"
+                    label="Qayerdan eshitdi?"
                     value={leadSource}
-                    onChange={(e) => setLeadSource(e.target.value)}
-                  >
-                    {SOURCE_OPTIONS.map((src) => (
-                      <option key={src} value={src}>{src}</option>
-                    ))}
-                  </select>
+                    onChange={setLeadSource}
+                    options={SOURCE_OPTIONS.map(value => ({value, label: value}))}
+                  />
                 </div>
               </div>
 
               {/* Status va Sinov darsi sanasi */}
               <div className="form-row-two">
                 <div className="form-group">
-                  <label className="form-label">Ariza holati (Status)</label>
-                  <select
-                    className="form-input"
+                  <label className="form-label" htmlFor="lead-status">Ariza holati (Status)</label>
+                  <ProjectSelect
+                    id="lead-status"
+                    label="Ariza holati (Status)"
                     value={leadStatus}
-                    onChange={(e) => setLeadStatus(e.target.value)}
-                  >
-                    <option value="new">Yangi ariza</option>
-                    <option value="contacted">Aloqada</option>
-                    <option value="trial">Sinov darsida</option>
-                    <option value="converted">Qabul qilindi</option>
-                    <option value="cancelled">Bekor qilindi</option>
-                  </select>
+                    onChange={setLeadStatus}
+                    options={[{value:'new', label:'Yangi ariza'}, {value:'contacted', label:'Aloqada'}, {value:'trial', label:'Sinov darsida'}, {value:'converted', label:'Qabul qilindi'}, {value:'cancelled', label:'Bekor qilindi'}]}
+                  />
                 </div>
 
                 <div className="form-group">
@@ -990,6 +981,7 @@ const AdminLeads = ({
                 />
               </div>
 
+              </div>
               {/* Modal Actions */}
               <div className="leads-modal-actions modal-actions-fixed">
                 <button
@@ -1827,18 +1819,14 @@ const AdminLeads = ({
           right: 0;
           bottom: 0;
           background: rgba(0, 0, 0, 0.45);
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          touch-action: pan-y;
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 1.25rem;
           z-index: 9999;
-          animation: leadsFadeIn 0.2s ease-out;
-        }
-        @keyframes leadsFadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
         }
         .leads-modal-card {
           width: 100%;
@@ -1853,7 +1841,8 @@ const AdminLeads = ({
           border-radius: var(--radius-xl);
           padding: 1.5rem;
           box-shadow: var(--shadow-modal);
-          animation: leadsScaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
         }
         @media (max-width: 640px) {
           .leads-modal-overlay {
@@ -1886,9 +1875,14 @@ const AdminLeads = ({
             max-height: calc(100dvh - 16px - var(--kb-height, 0px)) !important;
           }
         }
-        @keyframes leadsScaleUp {
-          from { transform: scale(0.96); opacity: 0; }
-          to { transform: scale(1); opacity: 1; }
+        .leads-modal-overlay,
+        .leads-modal-card,
+        .leads-modal-card .scale-active {
+          animation: none;
+          transform: none;
+        }
+        .leads-modal-card .scale-active {
+          transition: color 150ms, background-color 150ms;
         }
         .leads-modal-header {
           display: flex;
@@ -1930,6 +1924,19 @@ const AdminLeads = ({
           .form-row-two {
             grid-template-columns: 1fr;
           }
+        }
+        .lead-editor-fields {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          touch-action: pan-y;
+        }
+        .lead-editor-fields > * {
+          flex-shrink: 0;
         }
         .form-group {
           display: flex;

@@ -1,0 +1,67 @@
+.ep-login {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card, #fff);
+  color: var(--text-primary);
+  font: 400 15px/1.5 var(--font-family);
+}
+.ep-login *, .ep-login *::before, .ep-login *::after { box-sizing: border-box; }
+.ep-login button, .ep-login input { font: inherit; color: inherit; }
+.ep-login button { cursor: pointer; border: 1px solid transparent; background: transparent; min-height: 44px; border-radius: 8px; }
+.ep-login button:disabled { opacity: .6; cursor: not-allowed; }
+.ep-login :focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 3px; }
+.ep-login-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--border-color);
+}
+.ep-login .ep-login-brand { display: flex; align-items: center; gap: 10px; padding: 0; font-size: 19px; font-weight: 800; white-space: nowrap; }
+.ep-login-brand img { display: block; }
+.ep-login-badge { background: var(--text-primary); color: var(--bg-card); padding: 3px 6px; border-radius: 5px; font-size: 11px; vertical-align: middle; letter-spacing: .04em; }
+.ep-login-nav { display: flex; align-items: center; gap: 12px; }
+.ep-login-language { position: relative; }
+.ep-login-language > button, .ep-login .ep-login-back { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; }
+.ep-login .ep-login-back { border-color: var(--border-color); }
+.ep-login-languages { position: absolute; z-index: 5; right: 0; top: calc(100% + 8px); min-width: 150px; padding: 4px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); }
+.ep-login-languages button { display: block; text-align: left; width: 100%; padding: 8px 12px; }
+.ep-login-languages button[aria-pressed="true"] { background: var(--bg-primary); font-weight: 600; }
+.ep-login-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+.ep-login-content { width: 100%; max-width: 400px; min-width: 0; }
+.ep-login h1 { font: 700 30px/1.2 var(--font-family); letter-spacing: -.8px; margin: 0 0 10px; }
+.ep-login-description { margin: 0 0 28px; color: var(--text-secondary); }
+.ep-login form { display: flex; flex-direction: column; gap: 20px; }
+.ep-login-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-primary); }
+.ep-login-modes button { padding: 8px; color: var(--text-secondary); font-size: 14px; }
+.ep-login-modes button[aria-pressed="true"] { background: var(--bg-card); color: var(--text-primary); border-color: var(--border-color); font-weight: 600; }
+.ep-login-field { display: flex; flex-direction: column; gap: 8px; }
+.ep-login-field label { font-size: 14px; font-weight: 600; }
+.ep-login-field input { width: 100%; min-width: 0; height: 48px; padding: 12px 14px; border: 1px solid var(--border-color-card); border-radius: 8px; background: var(--bg-secondary); font-size: 16px; }
+.ep-login-field input::placeholder { color: var(--text-secondary); opacity: 1; }
+.ep-login-password { position: relative; }
+.ep-login-password input { padding-right: 52px; }
+.ep-login-password button { position: absolute; right: 2px; top: 2px; width: 44px; display: grid; place-items: center; color: var(--text-secondary); }
+.ep-login .ep-login-submit { min-height: 48px; background: var(--apple-blue); color: #fff; font-weight: 600; }
+.ep-login .ep-login-submit:hover:not(:disabled) { background: var(--apple-blue-hover); }
+.ep-login-error { margin: 0; padding: 12px 14px; border: 1px solid var(--border-color-card); border-left: 3px solid var(--apple-red); border-radius: 6px; overflow-wrap: anywhere; }
+.ep-login-footer { border-top: 1px solid var(--border-color); padding: 16px 20px max(16px, env(safe-area-inset-bottom)); color: var(--text-secondary); font-size: 12px; text-align: center; }
+@media (max-width: 480px) {
+  .ep-login-header { padding-left: 16px; padding-right: 16px; flex-wrap: wrap; }
+  .ep-login-nav { gap: 4px; }
+  .ep-login .ep-login-brand { font-size: 16px; gap: 6px; }
+  .ep-login-brand img { width: 24px; height: 24px; }
+  .ep-login .ep-login-back { padding: 8px; gap: 5px; font-size: 13px; }
+  .ep-login-language > button { padding: 8px; }
+  .ep-login-main { padding: 32px 20px; }
+}
+@media (max-height: 600px) { .ep-login-main { align-items: flex-start; padding-top: 24px; padding-bottom: 24px; } }
+body:has(.ep-login) { zoom: 1; }
+.ep-login input { color-scheme: inherit; }
+@media (prefers-reduced-motion: reduce) { .ep-login * { animation: none !important; transition: none !important; } }
+html.login-page-active { background: var(--bg-card); scroll-behavior: auto; }
+.ep-login .ep-login-field input[type] { background: var(--bg-secondary); border-color: var(--border-color-card); color: var(--text-primary); }
+html .ep-login .ep-login-field input:focus-visible { outline: 2px solid var(--apple-blue) !important; outline-offset: 2px; border-color: var(--apple-blue); }

@@ -24,9 +24,31 @@ export async function database({ empty = false } = {}) {
       "utf8",
     ),
   );
+  for (const file of (
+    await fs.readdir(new URL("../../supabase/migrations/", import.meta.url))
+  ).filter(
+    (n) => n.endsWith("_simple_billing.sql") || n.endsWith("_payment_sms.sql"),
+  )) {
+    await db.exec(
+      await fs.readFile(
+        new URL("../../supabase/migrations/" + file, import.meta.url),
+        "utf8",
+      ),
+    );
+  }
+  let queue = Promise.resolve();
   const pool = {
-    query: (...a) => db.query(...a),
-    connect: async () => ({ query: (...a) => db.query(...a), release() {} }),
+    query: (...args) => db.query(...args),
+    connect: async () => {
+      let release;
+      const gate = new Promise((resolve) => {
+        release = resolve;
+      });
+      const previous = queue;
+      queue = queue.then(() => gate);
+      await previous;
+      return { query: (...args) => db.query(...args), release };
+    },
   };
   const f = fixture();
   if (!empty) await persistState(pool, emptyState(), f.state);

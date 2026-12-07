@@ -11,7 +11,7 @@ export function useFinance(enabled) {
     setLoading(true);
     setError("");
     try {
-      const next = await financeApi("/state");
+      const next = await financeApi("/billing");
       if (request === generation.current) setSnapshot(next);
       return next;
     } catch (e) {

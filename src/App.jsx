@@ -7,7 +7,7 @@ import Leaderboard from './components/teacher/Leaderboard';
 import Settings from './components/teacher/Settings';
 import FinanceWorkspace from './components/finance/FinanceWorkspace';
 import { useFinance } from './hooks/useFinance';
-import { financeApi, summary as financeSummary, localDay } from './utils/finance';
+import { financeApi } from './utils/finance';
 import Attendance from './components/teacher/Attendance';
 import ScheduleView from './components/teacher/ScheduleView';
 import AdminDashboard from './components/admin/AdminDashboard';
@@ -217,7 +217,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated && authView === 'landing') {
       document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.style.backgroundColor = '#F5F5F7';
       document.documentElement.style.colorScheme = 'light';
@@ -233,7 +233,7 @@ function App() {
     if (typeof window !== 'undefined' && typeof window.syncFavicons === 'function') {
       window.syncFavicons(theme);
     }
-  }, [theme, isAuthenticated]);
+  }, [theme, isAuthenticated, authView]);
 
   const toggleTheme = useCallback(() => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
@@ -579,7 +579,6 @@ function App() {
   const showToast = useCallback((text, type='info') => setToast({text,type}), []);
   const finance = useFinance(isAuthenticated && userRole !== 'student' ? userRole+':'+teacherId : '');
   const financeTeacherIds = (finance.snapshot?.state.teachers || []).map(t=>t.legacyId).join(',');
-  const currentFinanceSummary = finance.snapshot ? financeSummary(finance.snapshot.state,localDay().slice(0,7)) : null;
   useEffect(() => {
     if (!isAuthenticated || userRole === 'student') return;
     let cancelled=false;
@@ -2538,7 +2537,6 @@ function App() {
           return (
             <AdminDashboard
               allTeachersData={allTeachersData}
-              financeTotals={currentFinanceSummary}
               onSelectTeacher={(tId) => {
                 setSelectedAdminTeacherFilter(tId);
               }}
@@ -2577,7 +2575,6 @@ function App() {
           return (
             <AdminDashboard
               allTeachersData={allTeachersData}
-              financeTotals={currentFinanceSummary}
               onSelectTeacher={(tId) => {
                 setSelectedAdminTeacherFilter(tId);
               }}
@@ -2779,6 +2776,7 @@ function App() {
             loginPassword={loginPassword}
             setLoginPassword={setLoginPassword}
             loginError={loginError}
+            setLoginError={setLoginError}
             loginLoading={loginLoading}
             showPassword={showPassword}
             setShowPassword={setShowPassword}

@@ -210,3 +210,10 @@ export const resetStudentPinInSupabase = (teacherId, studentId) =>
   );
 export const claimStudentDeviceInSupabase = async () => true;
 export const clearStudentDeviceBindingInSupabase = resetStudentPinInSupabase;
+
+export async function createStudentBillingSession(groupId, teacherId, studentId, pin) {
+  const entry = Object.values(sessions()).find(s => String(s.groupId) === String(groupId) && (!teacherId || s.teacherId === teacherId));
+  if (!entry) throw new Error('Guruhga qayta kiring.');
+  return api('/student-billing-session', { token: entry.token, studentId, pin });
+}
+export const loadStudentBilling = token => api('/student-billing', { token });

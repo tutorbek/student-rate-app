@@ -1,3 +1,4 @@
+import StudentPaymentCard from './StudentPaymentCard';
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import StudentScheduleCard from './StudentScheduleCard';
@@ -346,7 +347,7 @@ export default function StudentPortal({
 
     // Check if teacher actively reset PIN remotely (found.pinResetAt exists and is after pinUpdatedAt):
     const isActivelyResetByTeacher = Boolean(
-      !found.pin && found.pinResetAt && (!found.pinUpdatedAt || new Date(found.pinResetAt) >= new Date(found.pinUpdatedAt))
+      !found.hasPin && !found.pin && found.pinResetAt && (!found.pinUpdatedAt || new Date(found.pinResetAt) >= new Date(found.pinUpdatedAt))
     );
 
     if (isActivelyResetByTeacher) {
@@ -360,7 +361,7 @@ export default function StudentPortal({
       if (showToast) {
         showToast("Ushbu profil PIN-kodi ustoz tomonidan bekor qilindi.", 'info');
       }
-    } else if (!found.pin && storedPin && onSetStudentPin) {
+    } else if (!found.hasPin && !found.pin && storedPin && onSetStudentPin) {
       // Self-healing: client has valid storedPin for this student, but DB was temporarily missing it -> sync back to DB!
       onSetStudentPin(found.id, storedPin, found.name, null, currentGroup.teacherId);
     }
@@ -609,7 +610,8 @@ export default function StudentPortal({
         <main className="student-content-view">
         {/* TAB 1: ASOSIY (Home) */}
         {activeTab === 'main' && (
-          <div className="tab-pane-main animate-fadeIn">
+          <div className="tab-pane-main">
+            <StudentPaymentCard key={`${currentGroup?.teacherId}:${currentGroup?.id}:${pinnedStudent?.id}`} group={currentGroup} student={pinnedStudent} />
             {/* Top Welcome Hero */}
             <div className="home-welcome-hero">
               <div className="welcome-greeting-row">

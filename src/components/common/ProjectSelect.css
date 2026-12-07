@@ -1,0 +1,78 @@
+.project-select-trigger.form-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+.project-select-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-select-trigger > svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.project-select-trigger[aria-expanded="true"] {
+  border-color: var(--apple-blue);
+}
+.project-select-trigger.form-input:focus-visible {
+  outline: 2px solid var(--apple-blue) !important;
+  outline-offset: 2px;
+}
+.project-select-trigger:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.project-select-menu {
+  position: fixed;
+  z-index: 1000001;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 4px;
+  border: 1px solid var(--border-color-card);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.project-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.project-select-option[data-active="true"] {
+  background: var(--bg-secondary);
+}
+.project-select-option[aria-selected="true"] {
+  color: var(--apple-blue);
+}
+.project-select-option > svg {
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-select-trigger {
+    transition: none;
+  }
+}

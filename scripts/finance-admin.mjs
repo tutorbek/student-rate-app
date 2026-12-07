@@ -29,6 +29,12 @@ try {
     );
     await client.query("COMMIT");
     console.log("Finance schema applied.");
+  } else if (['billing-schema', 'sms-schema'].includes(operation)) {
+    const file = (await fs.readdir(new URL('../supabase/migrations/', import.meta.url))).find(n => n.endsWith(operation === 'sms-schema' ? '_payment_sms.sql' : '_simple_billing.sql'));
+    await client.query('BEGIN');
+    await client.query(await fs.readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'));
+    await client.query('COMMIT');
+    console.log(operation === 'sms-schema' ? 'Payment SMS schema applied.' : '12-lesson billing schema applied.');
   } else if (operation === "migrate") {
     await client.query("BEGIN");
     await client.query(
@@ -166,7 +172,7 @@ try {
     );
   else
     throw new Error(
-      "Commands: schema, migrate, member, deactivate, teachers, export, restore, opening-debt",
+      "Commands: schema, billing-schema, sms-schema, migrate, member, deactivate, teachers, export, restore, opening-debt",
     );
 } catch (e) {
   await client.query("ROLLBACK").catch(() => {});

@@ -1,3 +1,4 @@
+import { billingCatalog, billingRows, extendCycles } from "./billing.js";
 import { createHash } from "node:crypto";
 import { collections, emptyState, execute, FinanceError } from "./domain.js";
 
@@ -105,8 +106,16 @@ export async function runCommand(pool, userId, body, verifiedName = null) {
         "Ma’lumot yangilangan. Ro‘yxatni yangilang va qayta tekshiring.",
         409,
       );
-    const before = await readState(client),
-      { state, result } = execute(before, actor, body);
+    const before = await readState(client);
+    let command = body;
+    if (body.type === "billing_setup") {
+      const catalog = await billingCatalog(client, before, actor);
+      const person = catalog.find((p) => p.key === body.payload?.studentKey);
+      if (!person)
+        throw new FinanceError("O‘quvchi topilmadi yoki ruxsat yo‘q.", 403);
+      command = { ...body, payload: { ...body.payload, person } };
+    }
+    const { state, result } = execute(before, actor, command);
     await persistState(client, before, state);
     const response = { revision: current + 1, result };
     await client.query(
@@ -118,6 +127,65 @@ export async function runCommand(pool, userId, body, verifiedName = null) {
     );
     await client.query("COMMIT");
     return response;
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+export async function readBillingSnapshot(pool, userId, studentClaims = null) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    let revision = Number(
+      (
+        await client.query(
+          "SELECT revision FROM finance.meta WHERE id=1 FOR UPDATE",
+        )
+      ).rows[0].revision,
+    );
+    let actor;
+    if (studentClaims) {
+      const teacher = (
+        await client.query(
+          "SELECT id FROM finance.teachers WHERE data->>'legacyId'=$1",
+          [studentClaims.teacherId],
+        )
+      ).rows[0];
+      if (!teacher)
+        throw new FinanceError("To‘lov sanasi hali belgilanmagan.", 404);
+      actor = { role: "teacher", teacherId: teacher.id };
+    } else actor = await membership(client, userId);
+    const before = await readState(client),
+      state = structuredClone(before);
+    let catalog = await billingCatalog(client, state, actor);
+    if (studentClaims)
+      catalog = catalog.filter(
+        (p) =>
+          p.studentId === studentClaims.studentId &&
+          p.groupId === studentClaims.groupId,
+      );
+    extendCycles(state, catalog);
+    if (state.billingcycles.length !== before.billingcycles.length) {
+      await persistState(client, before, state);
+      revision++;
+      await client.query("UPDATE finance.meta SET revision=$1 WHERE id=1", [
+        revision,
+      ]);
+    }
+    await client.query("COMMIT");
+    return {
+      actor,
+      revision,
+      state: {
+        rows: billingRows(state, catalog),
+        teachers: state.teachers
+          .filter((t) => actor.role === "admin" || t.id === actor.teacherId)
+          .map(({ id, name, legacyId }) => ({ id, name, legacyId })),
+      },
+    };
   } catch (e) {
     await client.query("ROLLBACK");
     throw e;

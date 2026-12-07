@@ -1,3 +1,4 @@
+import { billingCommand } from "./billing.js";
 import { isDeepStrictEqual } from "node:util";
 import { randomUUID } from "node:crypto";
 
@@ -52,6 +53,8 @@ const text = (v, label = "Izoh") => {
 const get = (rows, id) =>
   rows.find((r) => r.id === id) || fail("Yozuv topilmadi.", 404);
 export const collections = [
+  "billingplans",
+  "billingcycles",
   "teachers",
   "enrollments",
   "tariffs",
@@ -268,7 +271,7 @@ export function execute(
   const s = structuredClone(state),
     p = command.payload || {},
     kind = command.type;
-  if (actor.role !== "admin" && kind !== "request")
+  if (actor.role !== "admin" && !["request", "billing_setup", "billing_mark"].includes(kind))
     fail("Faqat administrator bajarishi mumkin.", 403);
   const make = (data) => ({
     ...data,
@@ -298,6 +301,10 @@ export function execute(
   };
   let result;
   switch (kind) {
+    case "billing_setup":
+    case "billing_mark":
+      result = billingCommand(s, actor, kind, p, add, clock);
+      break;
     case "teacher": {
       if (p.legacyId && s.teachers.some((t) => t.legacyId === p.legacyId))
         fail("Teacher allaqachon mavjud.");

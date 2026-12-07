@@ -2,36 +2,15 @@ import React, { useMemo } from 'react';
 import { calculateSessionAttendance, calculateAttendanceRate } from '../../utils/attendanceUtils';
 import { calculateLeadsKpis } from '../../utils/leadsUtils';
 
-const UZBEK_MONTHS = [
-  'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
-  'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'
-];
-
-
-const formatMoneyShort = (amount) => {
-  if (amount === undefined || amount === null || isNaN(amount)) return "0 so'm";
-  return Number(amount).toLocaleString('uz-UZ').replace(/[\u00A0,]/g, ' ') + " so'm";
-};
+const UZBEK_MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
 
 const AdminDashboard = ({
   allTeachersData = {},
-  financeTotals = null,
   setActiveTab,
   onRefresh,
   isSyncing = false
 }) => {
   const TEACHER_IDS = useMemo(()=>Object.keys(allTeachersData).filter(id=>id!=='admin'), [allTeachersData]);
-  // 1. Current Month Finance Stats Calculation
-  const financeStats = useMemo(() => {
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
-    const currentMonthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-    const currentMonthName = UZBEK_MONTHS[currentMonth];
-
-    return {currentMonthKey,currentMonthName,currentYear,expectedRevenue:financeTotals?.accrued||0,collectedRevenue:financeTotals?.income||0,totalRemainingDebt:financeTotals?.debt||0,collectionRate:financeTotals?.accrued>0?Math.round(financeTotals.income/financeTotals.accrued*100):0,debtorsCount:0,paidCount:0};
-  }, [financeTotals]);
-
   // 2. CRM / Leads Stats Calculation
   const leadsStats = useMemo(() => {
     const adminData = allTeachersData.admin || {};
@@ -132,7 +111,7 @@ const AdminDashboard = ({
         <div>
           <h2 className="page-title">Admin Dashboard</h2>
           <p className="page-subtitle" style={{ margin: '4px 0 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-            Markazning asosiy moliyaviy, mijozlar va o'quv faoliyati monitoringi
+            Markazning mijozlar va o'quv faoliyati
           </p>
         </div>
 
@@ -148,34 +127,13 @@ const AdminDashboard = ({
         )}
       </div>
 
-      {/* Global 4 Core Stat Cards */}
-      {!financeTotals && <p role="status">Moliya ma’lumotlari yuklanmagan. Moliya bo‘limida ulanishni tekshiring.</p>}
+      {/* Students and attendance */}
       <section className="admin-stats-grid">
         {/* Card 1: Students */}
         <div className="glass-card admin-stat-card">
           <div className="admin-stat-info">
             <h4 className="admin-stat-label">Faol O'quvchilar</h4>
             <p className="admin-stat-value">{aggregatedStats.totalStudents} <span className="admin-stat-unit">nafar</span></p>
-          </div>
-        </div>
-
-        {/* Card 2: Collected Revenue */}
-        <div className="glass-card admin-stat-card">
-          <div className="admin-stat-info">
-            <h4 className="admin-stat-label">Pul tushumi ({financeStats.currentMonthName})</h4>
-            <p className="admin-stat-value" style={{ color: '#059669' }}>
-              {formatMoneyShort(financeStats.collectedRevenue)}
-            </p>
-          </div>
-        </div>
-
-        {/* Card 3: Remaining Debt */}
-        <div className="glass-card admin-stat-card">
-          <div className="admin-stat-info">
-            <h4 className="admin-stat-label">Qoldiq Qarzdorlik</h4>
-            <p className="admin-stat-value" style={{ color: financeStats.totalRemainingDebt > 0 ? '#DC2626' : '#059669' }}>
-              {formatMoneyShort(financeStats.totalRemainingDebt)}
-            </p>
           </div>
         </div>
 
@@ -197,52 +155,10 @@ const AdminDashboard = ({
         </div>
       </section>
 
-      {/* 1. Moliyaviy Nazorat Widget */}
       <section className="admin-preview-section">
-        <div className="glass-card admin-preview-card">
-          <div className="admin-preview-header">
-            <div className="admin-preview-title-row">
-              <h3 className="admin-preview-title">Moliya</h3>
-              <span className="admin-preview-badge">
-                {financeStats.currentMonthName} {financeStats.currentYear}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-primary btn-sm scale-active admin-view-btn"
-              onClick={() => {
-                if (setActiveTab) setActiveTab('finance');
-              }}
-            >
-              Kassaga o'tish
-            </button>
-          </div>
-
-          <div className="admin-preview-grid">
-            <div className="admin-stat-box">
-              <span className="box-stat-label">Kutilayotgan tushum</span>
-              <span className="box-stat-val">{formatMoneyShort(financeStats.expectedRevenue)}</span>
-            </div>
-            <div className="admin-stat-box">
-              <span className="box-stat-label">Yig'ilgan to'lov</span>
-              <span className="box-stat-val" style={{ color: '#059669' }}>
-                {formatMoneyShort(financeStats.collectedRevenue)}
-              </span>
-            </div>
-            <div className="admin-stat-box">
-              <span className="box-stat-label">Yig'ilish darajasi</span>
-              <span className="box-stat-val" style={{ color: financeStats.collectionRate >= 70 ? '#059669' : '#D97706' }}>
-                {financeStats.collectionRate}%
-              </span>
-            </div>
-            <div className="admin-stat-box">
-              <span className="box-stat-label">Qolgan qarzdorlik</span>
-              <span className="box-stat-val" style={{ color: financeStats.totalRemainingDebt > 0 ? '#DC2626' : '#059669' }}>
-                {formatMoneyShort(financeStats.totalRemainingDebt)}
-              </span>
-            </div>
-          </div>
+        <div className="admin-preview-header">
+          <h3 className="admin-preview-title">Moliya</h3>
+          <button type="button" className="btn btn-secondary" onClick={() => setActiveTab?.('finance')}>To‘lovlarni ko‘rish</button>
         </div>
       </section>
 

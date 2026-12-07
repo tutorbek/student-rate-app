@@ -4,7 +4,7 @@
   interpolate-size: allow-keywords;
   --w: #FFFFFF;
   --k: #0A0A0A;
-  --b: #0B3BFF;
+  --b: var(--apple-blue, #0171E3);
   --d: 'Archivo', Arial, sans-serif;
   --t: 'Manrope', Arial, sans-serif;
   --px: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -516,7 +516,7 @@ html[data-theme="dark"] .landing-root .nav-link-btn.active:focus-visible {
   background: #0171E3;
   color: #FFFFFF;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 1px 3px rgba(1, 113, 227, 0.22), 0 3px 10px rgba(1, 113, 227, 0.3);
+  box-shadow: none;
   transition: all .25s cubic-bezier(0, 0, .2, 1);
   font-family: Outfit, -apple-system, "system-ui", sans-serif;
   cursor: pointer;
@@ -531,13 +531,13 @@ html[data-theme="dark"] .landing-root .nav-link-btn.active:focus-visible {
 
 .landing-root .nav-btn:hover {
   background: #0077ED;
-  box-shadow: 0 4px 14px rgba(1, 113, 227, 0.45);
+  box-shadow: none;
 }
 
 .landing-root .nav-btn:active {
   background: #01468E;
   transform: scale(.95);
-  box-shadow: 0 1px 3px rgba(1, 113, 227, 0.2);
+  box-shadow: none;
 }
 
 .landing-root .nav-btn:focus-visible {
@@ -953,17 +953,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   display: none;
 }
 
-.landing-root .hero-blob {
-  position: absolute;
-  width: 360px;
-  height: 320px;
-  border-radius: 46% 54% 68% 32% / 38% 44% 56% 62%;
-  background: linear-gradient(135deg, rgba(11, 59, 255, 0.1) 0%, rgba(0, 140, 255, 0.08) 45%, rgba(216, 241, 10, 0.08) 100%);
-  filter: blur(34px);
-  z-index: 0;
-  pointer-events: none;
-  transform: translate(-15px, -15px);
-}
+
 
 /* Hand-drawn SVG Doodles (TutorBird & Apple style) */
 .landing-root .hero-doodle-curve {
@@ -1085,7 +1075,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
     margin-top: 0;
     z-index: 3;
     border-radius: 1rem;
-    box-shadow: 0 16px 40px -10px rgba(11, 59, 255, 0.22), 0 3px 10px rgba(0, 0, 0, 0.06);
+    box-shadow: none;
   }
 
   .landing-root .mock-st-head {
@@ -1150,7 +1140,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
     padding: 0.5rem 0.65rem;
     gap: 0.5rem;
     border-radius: 1rem;
-    box-shadow: 0 16px 36px -10px rgba(245, 158, 11, 0.26), 0 3px 10px rgba(0, 0, 0, 0.05);
+    box-shadow: none;
   }
 
   .landing-root .mock-gamify-icon {
@@ -1328,7 +1318,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   opacity: 0.65;
 }
 
-/* Event color variants matching Epchil brand palette */
+/* Original illustration colors distinguish the calendar groups. */
 .landing-root .ev-blue,
 .landing-root .ev-teal {
   background: rgba(11, 59, 255, 0.08);
@@ -1371,7 +1361,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   z-index: 3;
   overflow: hidden;
   border-radius: 1.15rem;
-  box-shadow: 0 25px 60px -15px rgba(11, 59, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.04);
+  box-shadow: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1482,7 +1472,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   background: #FFFFFF;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 1.15rem;
-  box-shadow: 0 20px 48px -12px rgba(245, 158, 11, 0.22), 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: none;
   z-index: 4;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -1630,7 +1620,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   bottom: 2vw;
   width: 140px;
   height: 120px;
-  background-image: radial-gradient(rgba(11, 59, 255, 0.16) 2px, transparent 2px);
+  background-image: none;
   background-size: 16px 16px;
   border-radius: 1rem;
   pointer-events: none;
@@ -1648,14 +1638,14 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 .landing-root .fork-hl {
   position: relative;
   display: inline-block;
-  background: linear-gradient(to top, rgba(254, 215, 170, 0.6) 45%, transparent 45%);
+  background: transparent;
   padding: 0 0.18em;
   border-radius: 4px;
 }
 
 .landing-root .fork-subtitle {
   font: 500 clamp(0.95rem, 1.25vw, 1.15rem)/1.4 var(--t);
-  color: #64748B;
+  color: #6E6E73;
   letter-spacing: 0.01em;
   margin: -.5rem auto 1rem;
 }
@@ -1709,21 +1699,21 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 }
 
 .landing-root .blob-blue {
-  background: #E0F2FE;
+  background: #E8F1FC;
 }
 
 .landing-root .blob-orange {
-  background: #FFEDD5;
+  background: #F5F5F7;
 }
 
 .landing-root .blob-purple {
-  background: #EDE9FE;
+  background: #F5F5F7;
 }
 
 .landing-root .fork-svg {
   position: relative;
   z-index: 2;
-  color: #1E293B;
+  color: #1D1D1F;
 }
 
 .landing-root .fork-name {
@@ -1738,7 +1728,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 
 .landing-root .fork-sub {
   font: 600 0.82rem/1.2 var(--t);
-  color: #64748B;
+  color: #6E6E73;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -1794,7 +1784,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 }
 
 .landing-root .stm-before {
-  background: #F8FAFC;
+  background: #FAFAFC;
   border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
@@ -1821,15 +1811,15 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 }
 
 .landing-root .stm-badge-old {
-  background: #F1F5F9;
-  color: #64748B;
-  border: 1px solid #E2E8F0;
+  background: #F5F5F7;
+  color: #6E6E73;
+  border: 1px solid #E5E5EA;
 }
 
 .landing-root .stm-badge-new {
-  background: #0F172A;
+  background: #1D1D1F;
   color: #FFFFFF;
-  border: 1px solid #0F172A;
+  border: 1px solid #1D1D1F;
 }
 
 .landing-root .stm-list {
@@ -1862,8 +1852,8 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 }
 
 .landing-root .stm-icon-before {
-  background: rgba(148, 163, 184, 0.15);
-  color: #64748B;
+  background: rgba(134, 134, 139, 0.15);
+  color: #6E6E73;
 }
 
 .landing-root .stm-icon-after {
@@ -1877,12 +1867,12 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 }
 
 .landing-root .stm-before .stm-item-text {
-  color: #64748B;
+  color: #6E6E73;
   font: 500 0.92rem/1.45 var(--t);
 }
 
 .landing-root .stm-after .stm-item-text {
-  color: #0F172A;
+  color: #1D1D1F;
   font: 600 0.95rem/1.45 var(--t);
 }
 
@@ -1979,23 +1969,10 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   overflow: clip;
 }
 
-/* Giant Hand-drawn Organic Backdrop Blob (Payments section - Image inspired) */
-.landing-root .pay-organic-blob-wrap {
-  position: absolute;
-  top: 0;
-  right: -4%;
-  width: clamp(400px, 55vw, 880px);
-  height: clamp(340px, 50vw, 760px);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.85;
-}
 
-.landing-root .pay-organic-blob-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+
+
+
 
 .landing-root .pay-sc .lab,
 .landing-root .pay-sc h2,
@@ -2007,23 +1984,9 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   z-index: 1;
 }
 
-@media (max-width: 900px) {
-  .landing-root .pay-organic-blob-wrap {
-    right: -8%;
-    width: clamp(340px, 68vw, 600px);
-    height: clamp(280px, 55vw, 500px);
-    opacity: 0.7;
-  }
-}
 
-@media (max-width: 640px) {
-  .landing-root .pay-organic-blob-wrap {
-    right: -15%;
-    width: clamp(280px, 85vw, 420px);
-    height: 320px;
-    opacity: 0.55;
-  }
-}
+
+
 
 .landing-root .pay-sc h2 {
   font-size: clamp(1.75rem, 5vw, 2.6rem);
@@ -2185,7 +2148,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   background: #FFFFFF;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 22px;
-  box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 16px 40px -12px rgba(29, 29, 31, 0.05);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -2198,7 +2161,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 
 /* Left Column: Calculator */
 .landing-root .price-calc-col {
-  background: #F8FAFC;
+  background: #FAFAFC;
   padding: clamp(1.25rem, 2.5vw, 1.75rem);
   display: flex;
   flex-direction: column;
@@ -2226,8 +2189,8 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #0F172A;
-  background: #E2E8F0;
+  color: #1D1D1F;
+  background: #E5E5EA;
   padding: 3px 10px;
   border-radius: 999px;
 }
@@ -2236,7 +2199,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   display: flex;
   align-items: baseline;
   gap: 3px;
-  color: #0F172A;
+  color: #1D1D1F;
   line-height: 1;
 }
 
@@ -2244,7 +2207,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   font-family: var(--d);
   font-size: clamp(1.75rem, 2.6vw, 2.2rem);
   font-weight: 800;
-  color: #64748B;
+  color: #6E6E73;
 }
 
 .landing-root .price-amount {
@@ -2252,14 +2215,14 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   font-size: clamp(2.6rem, 4.5vw, 3.6rem);
   font-weight: 900;
   letter-spacing: -0.04em;
-  color: #0F172A;
+  color: #1D1D1F;
 }
 
 .landing-root .price-period {
   font-family: var(--t);
   font-size: 1rem;
   font-weight: 600;
-  color: #64748B;
+  color: #6E6E73;
   margin-left: 3px;
 }
 
@@ -2267,7 +2230,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   font-family: var(--t);
   font-size: 0.85rem;
   line-height: 1.35;
-  color: #475569;
+  color: #555558;
   margin: 0;
   box-sizing: border-box;
   width: 100%;
@@ -2275,7 +2238,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 }
 
 .landing-root .price-calc-breakdown b {
-  color: #0F172A;
+  color: #1D1D1F;
   font-weight: 700;
 }
 
@@ -2296,7 +2259,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   font-family: var(--d);
   font-size: 0.95rem;
   font-weight: 800;
-  color: #0F172A;
+  color: #1D1D1F;
   letter-spacing: -0.01em;
   display: flex;
   flex-direction: column;
@@ -2307,7 +2270,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   font-family: var(--t);
   font-size: 0.78rem;
   font-weight: 500;
-  color: #64748B;
+  color: #6E6E73;
   letter-spacing: 0;
 }
 
@@ -2325,9 +2288,9 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   flex-shrink: 0;
   box-sizing: border-box;
   border-radius: 10px;
-  border: 1.5px solid #E2E8F0;
-  background: #F8FAFC;
-  color: #0F172A;
+  border: 1.5px solid #E5E5EA;
+  background: #FAFAFC;
+  color: #1D1D1F;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2338,8 +2301,8 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 }
 
 .landing-root .price-step-btn:hover:not(:disabled) {
-  background: #E2E8F0;
-  border-color: #CBD5E1;
+  background: #E5E5EA;
+  border-color: #D2D2D7;
 }
 
 .landing-root .price-step-btn:disabled {
@@ -2352,13 +2315,13 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   min-width: 0;
   width: 100%;
   height: 38px;
-  border: 1.5px solid #E2E8F0;
+  border: 1.5px solid #E5E5EA;
   border-radius: 10px;
   font-family: var(--d);
   font-size: 1.35rem;
   font-weight: 800;
   text-align: center;
-  color: #0F172A;
+  color: #1D1D1F;
   background: #FFFFFF;
   outline: none;
   box-sizing: border-box;
@@ -2366,7 +2329,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 }
 
 .landing-root .price-step-input:focus {
-  border-color: #0F172A;
+  border-color: #1D1D1F;
 }
 
 .landing-root .price-cta-wrap {
@@ -2402,7 +2365,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 .landing-root .price-guarantee-note {
   font-family: var(--t);
   font-size: 0.8rem;
-  color: #64748B;
+  color: #6E6E73;
   margin: 0;
   text-align: center;
 }
@@ -2424,7 +2387,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   font-family: var(--d);
   font-size: clamp(1.15rem, 1.8vw, 1.35rem);
   font-weight: 800;
-  color: #0F172A;
+  color: #1D1D1F;
   letter-spacing: -0.02em;
   margin: 0;
   text-align: left;
@@ -2433,7 +2396,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 .landing-root .price-features-sub {
   font-family: var(--t);
   font-size: 0.84rem;
-  color: #64748B;
+  color: #6E6E73;
   margin: 0;
   text-align: left;
 }
@@ -2474,16 +2437,16 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
 .landing-root .price-feature-text {
   flex: 1;
   text-align: left;
-  color: #475569;
+  color: #555558;
 }
 
 .landing-root .price-feature-title {
-  color: #0F172A;
+  color: #1D1D1F;
   font-weight: 700;
 }
 
 .landing-root .price-feature-desc {
-  color: #475569;
+  color: #555558;
 }
 
 @media (max-width: 799px) {
@@ -2500,7 +2463,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   .landing-root .price-horizontal-card {
     border-radius: 18px;
     grid-template-columns: 1fr;
-    box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 10px 30px -8px rgba(29, 29, 31, 0.08);
   }
 
   .landing-root .price-calc-col {
@@ -2659,7 +2622,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   margin: 0;
   padding: 0 0 1.25rem;
   line-height: 1.55;
-  color: #4B5563;
+  color: #555558;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2731,7 +2694,12 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   position: relative;
 }
 
-/* Bottom Organic Teal Wave Blob (User inspired) */
+
+
+
+
+
+/* Footer illustration: original silhouette in the brand blue. */
 .landing-root .cta-organic-blob-wrap {
   position: absolute;
   bottom: 0;
@@ -2741,13 +2709,14 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  filter: drop-shadow(0 16px 40px rgba(63, 197, 198, 0.22));
 }
-
-.landing-root .cta-organic-blob-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.landing-root .cta-organic-blob-svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 900px) {
+  .landing-root .cta-organic-blob-wrap { width: clamp(300px, 58vw, 520px); height: clamp(240px, 46vw, 440px); }
+}
+@media (max-width: 640px) {
+  .landing-root .cta-organic-blob-wrap { width: clamp(230px, 72vw, 340px); height: clamp(190px, 56vw, 280px); opacity: 0.14; }
+  .landing-root .foot-copy { color: #555558; }
 }
 
 .landing-root .cta-main {
@@ -2835,7 +2804,7 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   font-family: var(--t);
   font-size: clamp(0.78rem, 1vw, 0.85rem);
   font-weight: 500;
-  color: #64748B;
+  color: #6E6E73;
   margin: 0;
   text-align: left;
   letter-spacing: -0.01em;
@@ -2869,26 +2838,11 @@ html[data-theme="dark"] .login-root .login-google-btn:hover {
   z-index: 2;
 }
 
-@media (max-width: 900px) {
-  .landing-root .cta-organic-blob-wrap {
-    width: clamp(300px, 58vw, 520px);
-    height: clamp(240px, 46vw, 440px);
-    opacity: 0.9;
-  }
-}
 
-@media (max-width: 640px) {
-  .landing-root .cta-organic-blob-wrap {
-    width: clamp(230px, 72vw, 340px);
-    height: clamp(190px, 56vw, 280px);
-    opacity: 0.82;
-  }
-}
 
-html[data-theme="dark"] .landing-root .cta-organic-blob-wrap {
-  opacity: 0.85;
-  filter: drop-shadow(0 0 50px rgba(63, 197, 198, 0.28));
-}
+
+
+
 
 /* Dark theme support for Statement comparison & Price */
 html[data-theme="dark"] .landing-root .stm-before {
@@ -2903,17 +2857,17 @@ html[data-theme="dark"] .landing-root .stm-after {
 }
 
 html[data-theme="dark"] .landing-root .stm-after .stm-item-text {
-  color: #F8FAFC;
+  color: #FAFAFC;
 }
 
 html[data-theme="dark"] .landing-root .stm-icon-after {
   background: rgba(1, 113, 227, 0.22);
-  color: #38BDF8;
+  color: #0171E3;
 }
 
 html[data-theme="dark"] .landing-root .stm-badge-old {
   background: rgba(255, 255, 255, 0.08);
-  color: #94A3B8;
+  color: #86868B;
   border-color: rgba(255, 255, 255, 0.12);
 }
 
@@ -2939,17 +2893,17 @@ html[data-theme="dark"] .landing-root .price-amount {
 
 html[data-theme="dark"] .landing-root .price-plan-badge {
   background: rgba(255, 255, 255, 0.1);
-  color: #F8FAFC;
+  color: #FAFAFC;
 }
 
 html[data-theme="dark"] .landing-root .price-calc-breakdown {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.07);
-  color: #94A3B8;
+  color: #86868B;
 }
 
 html[data-theme="dark"] .landing-root .price-calc-breakdown b {
-  color: #F8FAFC;
+  color: #FAFAFC;
 }
 
 html[data-theme="dark"] .landing-root .price-stepper-box {
@@ -2962,7 +2916,7 @@ html[data-theme="dark"] .landing-root .price-stepper-label {
 }
 
 html[data-theme="dark"] .landing-root .price-stepper-label small {
-  color: #94A3B8;
+  color: #86868B;
 }
 
 html[data-theme="dark"] .landing-root .price-step-btn {
@@ -2982,7 +2936,7 @@ html[data-theme="dark"] .landing-root .price-step-input {
 }
 
 html[data-theme="dark"] .landing-root .price-step-input:focus {
-  border-color: #38BDF8;
+  border-color: #0171E3;
 }
 
 html[data-theme="dark"] .landing-root .price-features-title {
@@ -2990,20 +2944,20 @@ html[data-theme="dark"] .landing-root .price-features-title {
 }
 
 html[data-theme="dark"] .landing-root .price-features-sub {
-  color: #94A3B8;
+  color: #86868B;
 }
 
 html[data-theme="dark"] .landing-root .price-feature-title {
-  color: #F8FAFC;
+  color: #FAFAFC;
 }
 
 html[data-theme="dark"] .landing-root .price-feature-desc {
-  color: #94A3B8;
+  color: #86868B;
 }
 
 html[data-theme="dark"] .landing-root .price-feature-icon {
   background: rgba(1, 113, 227, 0.22);
-  color: #38BDF8;
+  color: #0171E3;
 }
 
 html[data-theme="dark"] .landing-root .price-primary-btn {
@@ -3012,7 +2966,7 @@ html[data-theme="dark"] .landing-root .price-primary-btn {
 }
 
 html[data-theme="dark"] .landing-root .price-primary-btn:hover {
-  background: #E2E8F0;
+  background: #E5E5EA;
 }
 
 

@@ -1,3 +1,4 @@
+import { createStudentBillingSession } from '../../utils/supabase';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDismiss } from '../../hooks/useModalDismiss';
@@ -146,7 +147,8 @@ export default function StudentProfileSelectView({
   useModalDismiss(Boolean(selectedStudent), handleBackToList);
 
   // Submit PIN for existing student
-  const handleVerifyPin = (codeOverride) => {
+  const handleVerifyPin = async (codeOverride) => {
+    if (isSubmitting) return;
     const cleanPin = String(codeOverride !== undefined ? codeOverride : pinInput || '').trim();
     if (!selectedStudent || !currentGroup?.id) return;
 
@@ -157,15 +159,12 @@ export default function StudentProfileSelectView({
     }
 
     const freshTarget = (groupStudents || []).find((s) => String(s.id) === String(selectedStudent.id)) || selectedStudent;
-    const targetPinRaw = freshTarget.pin !== undefined && freshTarget.pin !== null ? freshTarget.pin : selectedStudent?.pin;
-    const actualPin = targetPinRaw !== undefined && targetPinRaw !== null ? String(targetPinRaw).trim() : '';
-
-    if (actualPin && actualPin !== cleanPin && actualPin.padStart(4, '0') !== cleanPin) {
-      setPinError("Noto'g'ri PIN-kod! Qayta urinib ko'ring.");
-      triggerHaptic('heavy');
-      setPinInput('');
-      return;
-    }
+    setIsSubmitting(true);
+    try {
+      await createStudentBillingSession(currentGroup.id, currentGroup.teacherId, freshTarget.id, cleanPin);
+    } catch (e) {
+      setPinError(e.message); setPinInput(''); return;
+    } finally { setIsSubmitting(false); }
 
     const targetStr = String(freshTarget.id);
     const gId = String(currentGroup.id);
@@ -262,7 +261,7 @@ export default function StudentProfileSelectView({
     }
   };
 
-  const hasPin = Boolean(selectedStudent?.pin);
+  const hasPin = Boolean(selectedStudent?.hasPin || selectedStudent?.pin);
 
   return (
     <div className="profile-select-screen" data-theme={theme}>
@@ -424,7 +423,7 @@ export default function StudentProfileSelectView({
                 <div className="profile-select-cards-stream">
                   {filteredStudents.map((st, idx) => {
                     const colorIdx = idx % 6;
-                    const hasExistingPin = Boolean(st.pin);
+                    const hasExistingPin = Boolean(st.hasPin || st.pin);
 
                     return (
                       <div
