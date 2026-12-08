@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 const admin = "11111111-1111-4111-a111-111111111111",
   teacher = "22222222-2222-4222-a222-222222222222";
 async function login(page, role = "admin") {
@@ -88,6 +89,97 @@ async function ensureConfigured(page) {
     }
   }
 }
+
+test("finance groups filtered billing periods and downloads the current PDF report", async ({ page }, testInfo) => {
+  const student = {
+    studentId: "s1",
+    studentName: "G‘ayrat Karimov",
+    teacherId: "teacher-a",
+    teacherName: "Aziza",
+    groupId: "g2",
+    groupName: "Guruh 2",
+    days: ["mon"],
+    key: '["teacher-a","s1","g2"]',
+    configured: true,
+  };
+  const unpaid = { dueDate: "2025-02-03", nextDueDate: "2025-04-28", paid: false };
+  const rows = [
+    {
+      ...student,
+      ...unpaid,
+      id: "different-teacher",
+      teacherId: "teacher-b",
+      teacherName: "Botir",
+      studentName: "Hasan Salimov",
+      key: '["teacher-b","s1","g2"]',
+    },
+    { ...student, ...unpaid, id: "unpaid-cycle" },
+    {
+      ...student,
+      id: "paid-cycle",
+      dueDate: "2024-11-11",
+      nextDueDate: "2025-02-03",
+      paid: true,
+      paidAt: "2024-11-12T21:25:00.000Z",
+    },
+    {
+      ...student,
+      id: "unset",
+      studentId: "s2",
+      studentName: "Ўктам Қодиров",
+      key: '["teacher-a","s2","g2"]',
+      configured: false,
+    },
+    ...Array.from({ length: 52 }, (_, index) => ({
+      ...student,
+      ...unpaid,
+      id: `long-${index}`,
+      groupId: "g10",
+      groupName: "Guruh 10",
+      studentId: `long-${index}`,
+      studentName: `O‘quvchi ${index + 1}`,
+      key: JSON.stringify(["teacher-a", `long-${index}`, "g10"]),
+    })),
+  ];
+  await page.route("**/api/finance/billing", (route) => route.fulfill({
+    json: { actor: { role: "admin" }, state: { rows }, revision: 1 },
+  }));
+  await login(page);
+  await expect(page.getByText("Jami 54 nafar o‘quvchi")).toBeVisible();
+  await expect(page.getByText("Ўктам Қодиров")).toHaveCount(0);
+  await openAll(page);
+  await expect(page.getByText("Jami 55 nafar o‘quvchi")).toBeVisible();
+  await expect(page.locator(".sf-group h2")).toHaveText(["Guruh 2", "Guruh 2", "Guruh 10"]);
+  const azizaGroup = page.getByRole("table", { name: "Guruh 2 (Aziza)" });
+  await expect(azizaGroup.locator("tbody tr")).toHaveCount(3);
+  await expect(azizaGroup.getByText("Belgilangan sana 13.11.2024")).toBeVisible();
+
+  const pdfButton = page.getByRole("button", { name: "PDF yuklab olish" });
+  async function downloadReport(name) {
+    const [file] = await Promise.all([page.waitForEvent("download"), pdfButton.click()]);
+    expect(file.suggestedFilename()).toMatch(/^Moliya-\d{4}-\d{2}-\d{2}\.pdf$/);
+    const path = testInfo.outputPath(name);
+    await file.saveAs(path);
+    expect((await readFile(path)).subarray(0, 5).toString()).toBe("%PDF-");
+  }
+  await downloadReport("moliya-barchasi.pdf");
+
+  await page.getByRole("combobox", { name: "O‘qituvchi" }).click();
+  await page.getByRole("option", { name: "Aziza", exact: true }).click();
+  await expect(page.getByText("Jami 54 nafar o‘quvchi")).toBeVisible();
+  await page.getByRole("combobox", { name: "Guruh" }).click();
+  await page.getByRole("option", { name: "Guruh 2", exact: true }).click();
+  await expect(page.getByText("Jami 2 nafar o‘quvchi")).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Qidiruv" });
+  await search.fill("Karimov");
+  await expect(page.getByText("Jami 1 nafar o‘quvchi")).toBeVisible();
+  await expect(azizaGroup.locator("tbody tr")).toHaveCount(2);
+  await downloadReport("moliya-filtrlangan.pdf");
+  await search.fill("Mavjud emas");
+  await expect(page.getByText("Jami 0 nafar o‘quvchi")).toBeVisible();
+  await expect(pdfButton).toBeDisabled();
+});
+
 test("Admin sets a date and marks individual 12-lesson periods without statistics", async ({
   page,
 }, testInfo) => {

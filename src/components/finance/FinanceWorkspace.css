@@ -85,6 +85,48 @@
 .sf-table-wrap {
   overflow: auto;
 }
+.sf-report-actions,
+.sf-group-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.sf-report-actions {
+  align-items: center;
+  justify-content: space-between;
+}
+.sf-report-actions p,
+.sf-group-header h2,
+.sf-group-header p {
+  margin: 0;
+}
+.sf-group {
+  margin-top: 24px;
+  border-top: 1px solid var(--sf-border);
+  padding-top: 14px;
+}
+.sf-group-header {
+  padding: 0 10px 4px;
+  overflow-wrap: anywhere;
+}
+.sf-group-header h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.sf-group-header p,
+.sf-group-note,
+.sf-empty {
+  color: var(--sf-muted);
+}
+.sf-group-note {
+  margin: 4px 10px;
+  font-size: 12px;
+}
+.sf-empty {
+  padding: 24px 0;
+  border-top: 1px solid var(--sf-border);
+}
 .simple-finance table {
   width: 100%;
   border-collapse: collapse;
@@ -240,40 +282,22 @@
   }
   .simple-finance tbody tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
     border-bottom: 1px solid var(--sf-border);
     padding: 16px 0;
+  }
+  .simple-finance tbody tr:last-child {
+    border-bottom: 0;
   }
   .simple-finance td {
     border: 0;
     padding: 0;
     overflow-wrap: anywhere;
   }
-  .simple-finance td:nth-child(1),
-  .simple-finance td:nth-child(2),
-  .simple-finance td:nth-child(3) {
-    grid-column: 1;
-  }
-  .simple-finance td:nth-child(2) {
-    color: var(--sf-muted);
-  }
-  .simple-finance td:nth-child(4) {
-    grid-column: 2;
-    grid-row: 1;
-    text-align: right;
-  }
-  .simple-finance td:nth-child(5) {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-    align-self: center;
-  }
   .simple-finance td[data-label]::before {
     content: attr(data-label) ": ";
     color: var(--sf-muted);
-  }
-  .simple-finance td[colspan] {
-    grid-column: 1 / -1;
   }
   .sf-tabs button {
     font-size: 13px;
@@ -305,19 +329,16 @@
 .sf-filters label:first-child { flex: 2 1 240px; min-width: 0; }
 .sf-filters input, .sf-filters select { width: 100%; min-width: 0; }
 .simple-finance .sf-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; min-width: 0; }
-.sf-table-wrap { background: var(--sf-bg); border: 1px solid var(--sf-border); border-radius: 8px; }
 .simple-finance table { table-layout: fixed; }
-.simple-finance th:first-child { width: 23%; }
-.simple-finance th:nth-child(2) { width: 22%; }
-.simple-finance th:nth-child(3) { width: 22%; }
-.simple-finance th:nth-child(4) { width: 13%; }
-.simple-finance th:last-child { width: 20%; }
+.simple-finance th:first-child { width: 31%; }
+.simple-finance th:nth-child(2) { width: 30%; }
+.simple-finance th:nth-child(3) { width: 17%; }
+.simple-finance th:last-child { width: 22%; }
 .simple-finance td { overflow-wrap: anywhere; }
 .simple-finance td:last-child { text-align: right; }
 .simple-finance td:last-child button { max-width: 100%; }
 .simple-finance small { white-space: normal; overflow-wrap: anywhere; }
 .simple-finance tbody tr:last-child td { border-bottom: 0; }
-.simple-finance td[colspan] { text-align: center; padding: 32px 16px; color: var(--sf-muted); }
 .sf-dialog { width: calc(100% - 32px); max-height: calc(100dvh - 32px); overscroll-behavior: contain; }
 .sf-dialog fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .sf-dialog input, .sf-dialog select { width: 100%; min-width: 0; }
@@ -338,13 +359,10 @@
   .sf-filters label:first-child { flex-basis: 100%; }
   .sf-filters label { flex: 1 1 130px; min-width: 0; }
   .sf-filters .sf-clear { width: 100%; }
-  .sf-table-wrap { padding: 0 12px; }
-  .simple-finance tbody tr { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .simple-finance td:nth-child(n) { grid-column: 1; grid-row: auto; text-align: left; }
-  .simple-finance td:nth-child(4) { margin-top: 4px; }
-  .simple-finance td:nth-child(5) { margin-top: 6px; }
-  .simple-finance td:nth-child(5) button { width: 100%; }
-  .simple-finance td[colspan] { padding: 16px 0; }
+  .sf-group-header { padding-inline: 0; }
+  .sf-group-note { margin-inline: 0; }
+  .simple-finance td:last-child { margin-top: 4px; text-align: left; }
+  .simple-finance td:last-child button { width: 100%; }
   .sf-dialog { padding: 20px; }
   .student-payment form { align-items: flex-end; }
 }
